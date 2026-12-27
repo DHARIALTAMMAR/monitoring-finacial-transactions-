@@ -1,0 +1,32 @@
+"use client";
+
+import Link from "next/link";
+import { useI18n } from "@/lib/i18n";
+import type { Transaction } from "@/lib/types";
+import { DueBadge } from "./DueBadge";
+import { EmployeeName } from "./EmployeeName";
+import { StatusBadge } from "./StatusBadge";
+
+export function AlertList({ transactions }: { transactions: Transaction[] }) {
+  const { t, lang, formatDate } = useI18n();
+  return (
+    <ul className="alert-list">
+      {transactions.map((tx) => (
+        <li key={tx.id}>
+          <div className="alert-main">
+            <Link href={`/transactions/${tx.id}`} className="row-link">{tx.title[lang]}</Link>
+            <span className="sub"><bdi>{tx.id}</bdi> · <EmployeeName id={tx.employeeId} /></span>
+          </div>
+          <dl className="alert-dates">
+            <div><dt>{t.alerts.received}</dt><dd>{formatDate(tx.receivedDate)}</dd></div>
+            <div><dt>{t.alerts.due}</dt><dd>{formatDate(tx.dueDate)}</dd></div>
+          </dl>
+          <div className="alert-state">
+            <DueBadge transaction={tx} />
+            <StatusBadge status={tx.status} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}

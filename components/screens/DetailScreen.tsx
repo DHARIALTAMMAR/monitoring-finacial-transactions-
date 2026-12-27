@@ -1,0 +1,68 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { DueBadge } from "@/components/transactions/DueBadge";
+import { EmployeeName } from "@/components/transactions/EmployeeName";
+import { HistoryList } from "@/components/transactions/HistoryList";
+import { MissingTransaction } from "@/components/transactions/MissingTransaction";
+import { StageActions } from "@/components/transactions/StageActions";
+import { StageTrack } from "@/components/transactions/StageTrack";
+import { StatusBadge } from "@/components/transactions/StatusBadge";
+import { BackLink } from "@/components/ui/BackLink";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { Loading } from "@/components/ui/Loading";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { useI18n } from "@/lib/i18n";
+import { deleteTransaction, useTransactions } from "@/lib/store";
+
+export function DetailScreen({ id }: { id: string }) {
+  const { t, lang, formatDate, formatMoney } = useI18n();
+  const router = useRouter();
+  const all = useTransactions();
+  if (!all) return <Loading />;
+  const tx = all.find((item) => item.id === id);
+  if (!tx) return <MissingTransaction />;
+
+  const facts: [string, React.ReactNode][] = [
+    [t.field.id, <bdi key="id">{tx.id}</bdi>],
+    [t.field.employee, <EmployeeName key="employee" id={tx.employeeId} />],
+    [t.field.receivedDate, formatDate(tx.receivedDate)],
+    [t.field.dueDate, formatDate(tx.dueDate)],
+    [t.field.amount, formatMoney(tx.amount)],
+    [t.field.type, t.type[tx.type]],
+    [t.field.department, t.dept[tx.department]],
+    [t.field.priority, t.priority[tx.priority]],
+  ];
+
+  function remove() {
+    router.replace("/transactions");
+    deleteTransaction(id);
+  }
+
+  return (
+    <>
+      <BackLink href="/transactions">{t.detail.back}</BackLink>
+      <PageHeader title={tx.title[lang]}>
+        <ButtonLink href={`/transactions/${id}/edit`}>{t.detail.edit}</ButtonLink>
+        <ConfirmButton label={t.detail.remove} question={t.detail.removeAsk} onConfirm={remove} />
+      </PageHeader>
+      <div className="badges"><StatusBadge status={tx.status} /><DueBadge transaction={tx} /></div>
+      <Card title={t.detail.progress}>
+        <StageTrack status={tx.status} />
+        {tx.status === "hold" && <p className="hold-note">{t.detail.holdNote}</p>}
+        <StageActions transaction={tx} />
+      </Card>
+      <div className="two-up">
+        <Card title={t.detail.info}>
+          <dl className="facts">
+            {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            <div className="field-wide"><dt>{t.field.notes}</dt><dd className="notes" dir="auto">{tx.notes[lang] || t.detail.noNotes}</dd></div>
+          </dl>
+        </Card>
+        <Card title={t.detail.history}><HistoryList history={tx.history} /></Card>
+      </div>
+    </>
+  );
+}
