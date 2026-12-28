@@ -7,9 +7,8 @@ import type { Course, Department, DocumentKind, Employee, HistoryEvent, Priority
 export const EMPLOYEES: Employee[] = [
   { id: "e1", name: { ar: "نورة المثال", en: "Noura Sample" }, role: { ar: "منسق مالي أول", en: "Senior financial coordinator" } },
   { id: "e2", name: { ar: "سالم النموذج", en: "Salem Template" }, role: { ar: "منسق مالي", en: "Financial coordinator" } },
-  { id: "e3", name: { ar: "ريم التجربة", en: "Reem Demo" }, role: { ar: "مدقق معاملات", en: "Transactions auditor" } },
-  { id: "e4", name: { ar: "بدر العينة", en: "Bader Specimen" }, role: { ar: "منسق مالي", en: "Financial coordinator" } },
-  { id: "e5", name: { ar: "دانة الافتراض", en: "Dana Placeholder" }, role: { ar: "مسؤول الصرف", en: "Payments officer" } },
+  { id: "e3", name: { ar: "ريم التجربة", en: "Reem Demo" }, role: { ar: "مدقق مطالبات", en: "Claims auditor" } },
+  { id: "e4", name: { ar: "بدر العينة", en: "Bader Specimen" }, role: { ar: "مسؤول الصرف", en: "Payments officer" } },
 ];
 
 export const seedProviders = (): Provider[] => [
@@ -55,16 +54,16 @@ const ROWS: Row[] = [
   ["رسوم دورة إعداد الميزانيات", "Budget preparation course fees", "fees", "hr", "CR-101", 1840.5, 21, -7, "review", "urgent", "e1", []],
   ["رسوم دورة الأمن السيبراني", "Cybersecurity course fees", "fees", "it", "CR-102", 3260, 18, -4, "hold", "high", "e2", ["invoice"]],
   ["تعويض مصاريف مشاركين في دورة الميزانيات", "Budget course participant expenses", "travel", "training", "CR-101", 275.75, 15, -2, "approval", "normal", "e3", []],
-  ["مكافأة مدرب الأمن السيبراني", "Cybersecurity trainer fee", "trainer", "training", "CR-102", 412.25, 12, -1, "payment", "high", "e5", []],
+  ["مكافأة مدرب الأمن السيبراني", "Cybersecurity trainer fee", "trainer", "training", "CR-102", 412.25, 12, -1, "payment", "high", "e4", []],
   ["رسوم دورة القيادة الإدارية", "Leadership course fees", "fees", "hr", "CR-103", 2100, 9, 1, "approval", "high", "e1", []],
   ["قاعة دورة القيادة الإدارية", "Leadership course venue", "venue", "hr", "CR-103", 680, 6, 2, "review", "normal", "e4", ["attendance"]],
-  ["طباعة مواد دورة القيادة", "Leadership course materials", "materials", "training", "CR-103", 186.4, 5, 3, "payment", "normal", "e5", []],
+  ["طباعة مواد دورة القيادة", "Leadership course materials", "materials", "training", "CR-103", 186.4, 5, 3, "payment", "normal", "e4", []],
   ["رسوم دورة تحليل البيانات", "Data analysis course fees", "fees", "it", "CR-104", 2140, 4, 8, "received", "normal", "e2", ["approval", "attendance"]],
   ["قاعة دورة تحليل البيانات", "Data analysis course venue", "venue", "it", "CR-104", 480, 3, 10, "review", "normal", "e1", []],
   ["ضيافة دورة الأمن السيبراني", "Cybersecurity course hospitality", "other", "services", "CR-102", 96.5, 2, 6, "received", "normal", "e4", ["invoice"]],
   ["نقل مشاركي دورة اللغة الإنجليزية", "English course participant transport", "travel", "hr", "CR-105", 64.25, 1, 12, "received", "normal", "e3", []],
   ["الدفعة الأولى لدورة اللغة الإنجليزية", "English course first instalment", "fees", "training", "CR-105", 5600, 1, 20, "received", "high", "e1", ["attendance"]],
-  ["رسوم دورة إدارة الوقت", "Time management course fees", "fees", "hr", "CR-106", 640, 28, -10, "completed", "normal", "e5", []],
+  ["رسوم دورة إدارة الوقت", "Time management course fees", "fees", "hr", "CR-106", 640, 28, -10, "completed", "normal", "e4", []],
   ["رسوم دورة خدمة العملاء", "Customer service course fees", "fees", "services", "CR-107", 1325, 25, -6, "completed", "high", "e2", []],
   ["مواد دورة خدمة العملاء", "Customer service course materials", "materials", "services", "CR-107", 210, 19, -3, "completed", "normal", "e4", []],
 ];

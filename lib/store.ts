@@ -3,15 +3,15 @@
 import { createCollection } from "./collection";
 import { today } from "./dates";
 import { removeAllFiles, removeFile } from "./files";
-import { OLD_KEYS, savedByEarlierVersions } from "./migrate";
+import { OLD_KEYS, reassign, savedByEarlierVersions } from "./migrate";
 import { seedCourses, seedProviders, seedTransactions } from "./seed";
 import type { Attachment, Course, CourseInput, HistoryEvent, Localized, Provider, Status, Transaction, TransactionInput } from "./types";
 
 const transactions = createCollection<Transaction>("financial-coordination:claims:v3", () => {
-  const own = savedByEarlierVersions();
+  const own = savedByEarlierVersions().map(reassign);
   const taken = new Set(own.map((t) => t.id));
   return [...own, ...seedTransactions().filter((t) => !taken.has(t.id))];
-});
+}, reassign);
 const courses = createCollection<Course>("financial-coordination:courses:v1", seedCourses);
 const providers = createCollection<Provider>("financial-coordination:providers:v1", seedProviders);
 

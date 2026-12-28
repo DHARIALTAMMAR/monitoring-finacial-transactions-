@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from "react";
 
-/** A list kept in this browser. Swap this file for API calls to share the data. */
-export function createCollection<T>(key: string, initial: () => T[]) {
+/**
+ * A list kept in this browser. Swap this file for API calls to share the data.
+ * `upgrade` brings items saved by an earlier version up to date.
+ */
+export function createCollection<T>(key: string, initial: () => T[], upgrade: (item: T) => T = (item) => item) {
   let cache: T[] | null = null;
   const listeners = new Set<() => void>();
   const notify = () => listeners.forEach((listener) => listener());
@@ -10,7 +13,7 @@ export function createCollection<T>(key: string, initial: () => T[]) {
     if (cache) return cache;
     try {
       const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-      if (Array.isArray(saved)) return (cache = saved);
+      if (Array.isArray(saved)) return (cache = saved.map(upgrade));
     } catch {
       // Unreadable storage: fall back to the demo data.
     }
