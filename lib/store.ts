@@ -2,11 +2,13 @@
 
 import { useSyncExternalStore } from "react";
 import { today } from "./dates";
+import { keepCoursesOnly } from "./migrate";
 import { seedTransactions } from "./seed";
 import type { HistoryEvent, Status, Transaction, TransactionInput } from "./types";
 
 // Data lives in this browser only. Swap this file for API calls to share it.
-const KEY = "financial-coordination:transactions:v1";
+const KEY = "financial-coordination:transactions:v2";
+const OLD_KEY = "financial-coordination:transactions:v1";
 
 let cache: Transaction[] | null = null;
 const listeners = new Set<() => void>();
@@ -16,8 +18,15 @@ function read(): Transaction[] {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (Array.isArray(saved)) return (cache = saved);
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) ?? "null");
+    if (Array.isArray(old)) {
+      cache = keepCoursesOnly(old);
+      localStorage.setItem(KEY, JSON.stringify(cache));
+      return cache;
+    }
   } catch {
     // Unreadable storage: fall back to the demo data.
+    if (cache) return cache;
   }
   return (cache = seedTransactions());
 }
@@ -98,6 +107,7 @@ export const deleteTransaction = (id: string) => write(read().filter((t) => t.id
 export function resetDemo() {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(OLD_KEY);
   } catch {
     // Nothing to clear when storage is blocked.
   }

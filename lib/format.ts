@@ -25,7 +25,7 @@ export function makeFormatters(lang: Lang) {
   return {
     formatDate: (iso: string) => date.format(new Date(iso)),
     formatDay: (iso: string) => day.format(new Date(iso)),
-    formatHijri: (dayOfMonth: number, month: string, year: number) => `${dayOfMonth} ${month} ${year} ${lang === "ar" ? "هـ" : "AH"}`,
+    formatHijri: (dayOfMonth: number, month: string, year: number) => `${dayOfMonth} ${month} ${year}\u00a0${lang === "ar" ? "هـ" : "AH"}`,
     /** The browser's own Hijri calendar, for when the API cannot be reached. */
     formatHijriBackup: (iso: string) => hijri.format(new Date(iso)),
     formatTime: (ms: number) => time.format(ms),
