@@ -28,7 +28,7 @@ export function TransactionFilters({ filters, onChange }: Props) {
       <Field label={t.field.status}>
         {(c) => (
           <Select {...c} value={filters.show} onChange={(show) => onChange({ show })} options={[
-            ["", t.list.allStatuses], ["open", t.list.openOnly], ["overdue", t.list.overdueOnly], ["soon", t.list.soonOnly],
+            ["", t.list.allStatuses], ["open", t.list.openOnly], ["overdue", t.list.overdueOnly], ["soon", t.list.soonOnly], ["missing", t.list.missingOnly],
             ...STATUSES.map((s): [string, string] => [s, t.status[s]]),
           ]} />
         )}

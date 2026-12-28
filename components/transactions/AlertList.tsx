@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import type { Transaction } from "@/lib/types";
 import { DueBadge } from "./DueBadge";
 import { EmployeeName } from "./EmployeeName";
+import { MissingDocuments } from "./MissingDocuments";
 import { StatusBadge } from "./StatusBadge";
 
 export function AlertList({ transactions }: { transactions: Transaction[] }) {
@@ -17,6 +18,7 @@ export function AlertList({ transactions }: { transactions: Transaction[] }) {
           <div className="alert-main">
             <Link href={`/transactions/${tx.id}`} className="row-link">{tx.title[lang]}</Link>
             <span className="sub"><bdi>{tx.id}</bdi> · <EmployeeName id={tx.employeeId} /></span>
+            <MissingDocuments transaction={tx} />
           </div>
           <dl className="alert-dates">
             <div><dt>{t.alerts.received}</dt><dd><DateText iso={tx.receivedDate} /></dd></div>

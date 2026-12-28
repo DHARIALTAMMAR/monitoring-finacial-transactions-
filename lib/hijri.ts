@@ -9,12 +9,12 @@ export interface HijriDate {
 export type HijriMonth = Record<string, HijriDate>;
 
 interface Entry {
+  loading?: Promise<void>;
   days?: HijriMonth;
   failedAt?: number;
 }
 
 const RETRY_AFTER = 60_000;
-const LOADING: Entry = {};
 const months = new Map<string, Entry>();
 const listeners = new Set<() => void>();
 
@@ -24,10 +24,16 @@ function store(key: string, entry: Entry) {
 }
 
 /** Each month is fetched once, however many dates on the page need it. */
-async function load(key: string) {
+function load(key: string): Promise<void> {
   const entry = months.get(key);
-  if (entry && !(entry.failedAt && Date.now() - entry.failedAt > RETRY_AFTER)) return;
-  months.set(key, LOADING);
+  if (entry?.loading) return entry.loading;
+  if (entry && !(entry.failedAt && Date.now() - entry.failedAt > RETRY_AFTER)) return Promise.resolve();
+  const loading = request(key);
+  months.set(key, { loading });
+  return loading;
+}
+
+async function request(key: string) {
   try {
     const response = await fetch(`/api/hijri/${key.replace("-", "/")}`);
     if (!response.ok) throw new Error(String(response.status));
@@ -35,6 +41,13 @@ async function load(key: string) {
   } catch {
     store(key, { failedAt: Date.now() });
   }
+}
+
+/** The same lookup outside a component, for exports. */
+export async function findHijri(iso: string): Promise<HijriDate | undefined> {
+  const key = iso.slice(0, 7);
+  await load(key);
+  return months.get(key)?.days?.[iso];
 }
 
 function subscribe(listener: () => void) {

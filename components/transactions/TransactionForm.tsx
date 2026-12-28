@@ -1,69 +1,68 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import { addDays, today } from "@/lib/dates";
 import type { Dictionary } from "@/lib/dictionary";
+import { hasCivilId, useForm } from "@/lib/form";
 import { useI18n } from "@/lib/i18n";
 import { EMPLOYEES } from "@/lib/seed";
 import { addTransaction, updateTransaction } from "@/lib/store";
 import { isOpen } from "@/lib/transactions";
 import { DEPARTMENTS, PRIORITIES, TYPES } from "@/lib/types";
-import type { Department, Priority, Transaction, TransactionType } from "@/lib/types";
+import type { Course, Department, Priority, Transaction, TransactionType } from "@/lib/types";
+import { CourseAllowance } from "./CourseAllowance";
 import { DateSummary } from "./DateSummary";
 
 const DEFAULT_DAYS = 7;
 
 const emptyValues = () => ({
   title: "", notes: "", type: "", department: "", amount: "",
-  receivedDate: today(), dueDate: addDays(today(), DEFAULT_DAYS), priority: "normal", employeeId: "",
+  receivedDate: today(), dueDate: addDays(today(), DEFAULT_DAYS), priority: "normal", employeeId: "", courseId: "",
 });
 type Values = ReturnType<typeof emptyValues>;
 type Errors = Partial<Record<keyof Values, string>>;
 
-// Twelve digits in a row, in Western or Arabic numerals.
-const CIVIL_ID = /[\d٠-٩]{12}/;
-
 function validate(v: Values, msg: Dictionary["form"]): Errors {
   const errors: Errors = {};
-  for (const key of ["title", "type", "department", "receivedDate", "dueDate", "employeeId"] as const) {
+  for (const key of ["title", "type", "department", "receivedDate", "dueDate", "employeeId", "courseId"] as const) {
     if (!v[key].trim()) errors[key] = msg.required;
   }
-  if (CIVIL_ID.test(v.title)) errors.title = msg.civilId;
-  if (CIVIL_ID.test(v.notes)) errors.notes = msg.civilId;
+  if (hasCivilId(v.title)) errors.title = msg.civilId;
+  if (hasCivilId(v.notes)) errors.notes = msg.civilId;
   if (!(Number(v.amount) > 0)) errors.amount = msg.badAmount;
   if (v.receivedDate > today()) errors.receivedDate = msg.future;
   if (v.dueDate && v.dueDate < v.receivedDate) errors.dueDate = msg.badDue;
   return errors;
 }
 
-export function TransactionForm({ transaction }: { transaction?: Transaction }) {
+interface Props {
+  transaction?: Transaction;
+  courses: Course[];
+  /** Chosen in advance when the form is opened from a course. */
+  courseId?: string;
+}
+
+export function TransactionForm({ transaction, courses, courseId }: Props) {
   const { t, lang } = useI18n();
   const router = useRouter();
-  const formRef = useRef<HTMLFormElement>(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [values, setValues] = useState<Values>(() =>
+  const { values, errors, set, onSubmit } = useForm<Values>(() =>
     transaction
-      ? { ...transaction, title: transaction.title[lang], notes: transaction.notes[lang], amount: String(transaction.amount) }
-      : emptyValues(),
-  );
-  const errors = submitted ? validate(values, t.form) : {};
-  const set = (key: keyof Values) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
+      ? {
+        title: transaction.title[lang], notes: transaction.notes[lang], type: transaction.type, department: transaction.department,
+        amount: String(transaction.amount), receivedDate: transaction.receivedDate, dueDate: transaction.dueDate,
+        priority: transaction.priority, employeeId: transaction.employeeId, courseId: transaction.courseId,
+      }
+      : { ...emptyValues(), courseId: courses.some((c) => c.id === courseId) ? courseId ?? "" : "" },
+    (v) => validate(v, t.form));
 
   const choices = (keys: readonly string[], labels: Record<string, string>): [string, string][] => [
     ["", t.form.choose], ...keys.map((key): [string, string] => [key, labels[key]]),
   ];
 
-  function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setSubmitted(true);
-    if (Object.keys(validate(values, t.form)).length > 0) {
-      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus());
-      return;
-    }
+  function save() {
     const input = {
       title: values.title.trim(),
       notes: values.notes.trim(),
@@ -71,6 +70,7 @@ export function TransactionForm({ transaction }: { transaction?: Transaction }) 
       receivedDate: values.receivedDate,
       dueDate: values.dueDate,
       employeeId: values.employeeId,
+      courseId: values.courseId,
       type: values.type as TransactionType,
       department: values.department as Department,
       priority: values.priority as Priority,
@@ -80,9 +80,15 @@ export function TransactionForm({ transaction }: { transaction?: Transaction }) 
   }
 
   return (
-    <form ref={formRef} className="card form" onSubmit={submit} noValidate>
+    <form className="card form" onSubmit={onSubmit(save)} noValidate>
       <Field label={t.field.title} error={errors.title} wide>
         {(c) => <input {...c} dir="auto" maxLength={120} value={values.title} onChange={(e) => set("title")(e.target.value)} />}
+      </Field>
+      <Field label={t.field.course} error={errors.courseId} wide>
+        {(c) => (
+          <Select {...c} value={values.courseId} onChange={set("courseId")}
+            options={[["", t.form.choose], ...courses.map((course): [string, string] => [course.id, `${course.title[lang]} (${course.id})`])]} />
+        )}
       </Field>
       <Field label={t.field.type} error={errors.type}>
         {(c) => <Select {...c} value={values.type} onChange={set("type")} options={choices(TYPES, t.type)} />}
@@ -112,6 +118,7 @@ export function TransactionForm({ transaction }: { transaction?: Transaction }) 
       <Field label={t.field.notes} hint={t.form.optional} error={errors.notes} wide>
         {(c) => <textarea {...c} dir="auto" rows={3} maxLength={500} value={values.notes} onChange={(e) => set("notes")(e.target.value)} />}
       </Field>
+      <CourseAllowance courseId={values.courseId} amount={Number(values.amount)} editing={transaction?.id} />
       <div className="actions field-wide">
         <Button type="submit" variant="primary">{transaction ? t.form.saveEdit : t.form.save}</Button>
         <ButtonLink href={transaction ? `/transactions/${transaction.id}` : "/transactions"}>{t.form.cancel}</ButtonLink>

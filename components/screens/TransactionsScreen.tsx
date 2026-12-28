@@ -10,10 +10,10 @@ import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n";
 import { useTransactions } from "@/lib/store";
-import { byDueDate, isDueSoon, isOpen, isOverdue } from "@/lib/transactions";
+import { byDueDate, isDueSoon, isOpen, isOverdue, lacksDocuments } from "@/lib/transactions";
 import type { Transaction } from "@/lib/types";
 
-const GROUPS: Record<string, (t: Transaction) => boolean> = { open: isOpen, overdue: isOverdue, soon: isDueSoon };
+const GROUPS: Record<string, (t: Transaction) => boolean> = { open: isOpen, overdue: isOverdue, soon: isDueSoon, missing: lacksDocuments };
 
 const SORTS: Record<string, (a: Transaction, b: Transaction) => number> = {
   // Closed work goes last: its due date no longer matters.
@@ -41,6 +41,7 @@ export function TransactionsScreen({ show, employee }: { show: string; employee:
   return (
     <>
       <PageHeader title={t.list.title} intro={t.list.intro}>
+        <ButtonLink href="/workflow">{t.nav.workflow}</ButtonLink>
         <ButtonLink href="/transactions/new" variant="primary"><Icon name="plus" />{t.list.add}</ButtonLink>
       </PageHeader>
       <TransactionFilters filters={filters} onChange={change} />

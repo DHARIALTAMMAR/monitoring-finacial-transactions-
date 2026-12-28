@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import type { Transaction } from "@/lib/types";
 import { DueBadge } from "./DueBadge";
 import { EmployeeName } from "./EmployeeName";
+import { MissingDocuments } from "./MissingDocuments";
 import { StatusBadge } from "./StatusBadge";
 
 interface Props {
@@ -32,6 +33,7 @@ export function TransactionCard({ transaction: tx, showStatus = true, children }
         <strong>{formatMoney(tx.amount)}</strong>
         {showStatus && <StatusBadge status={tx.status} />}
       </div>
+      <MissingDocuments transaction={tx} />
       {children}
     </article>
   );

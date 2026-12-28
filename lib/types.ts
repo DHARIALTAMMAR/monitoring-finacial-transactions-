@@ -5,7 +5,7 @@ export const FLOW = ["received", "review", "approval", "payment", "completed"] a
 export const STATUSES = ["received", "review", "hold", "approval", "payment", "completed"] as const;
 export type Status = (typeof STATUSES)[number];
 
-export const TYPES = ["invoice", "voucher", "purchase", "transfer", "reimbursement", "contract"] as const;
+export const TYPES = ["fees", "trainer", "venue", "materials", "travel", "other"] as const;
 export type TransactionType = (typeof TYPES)[number];
 
 export const DEPARTMENTS = ["maintenance", "it", "hr", "stores", "services", "training"] as const;
@@ -13,6 +13,36 @@ export type Department = (typeof DEPARTMENTS)[number];
 
 export const PRIORITIES = ["normal", "high", "urgent"] as const;
 export type Priority = (typeof PRIORITIES)[number];
+
+/** Documents every claim needs before it can be paid. */
+export const DOCUMENTS = ["invoice", "approval", "attendance"] as const;
+export type DocumentKind = (typeof DOCUMENTS)[number];
+
+export interface Attachment {
+  id: string;
+  kind: DocumentKind;
+  name: string;
+  /** Made-up document from the demo data, with no file behind it. */
+  demo?: true;
+}
+
+export interface Provider {
+  id: string;
+  name: Localized;
+}
+
+export interface Course {
+  id: string;
+  title: Localized;
+  providerId: string;
+  startDate: string;
+  endDate: string;
+  trainees: number;
+  cost: number;
+  approved: number;
+}
+
+export type CourseInput = Omit<Course, "id" | "title"> & { title: string };
 
 export interface Employee {
   id: string;
@@ -40,6 +70,8 @@ export interface Transaction {
   status: Status;
   priority: Priority;
   employeeId: string;
+  courseId: string;
+  attachments: Attachment[];
   history: HistoryEvent[];
 }
 
@@ -53,4 +85,5 @@ export interface TransactionInput {
   dueDate: string;
   priority: Priority;
   employeeId: string;
+  courseId: string;
 }

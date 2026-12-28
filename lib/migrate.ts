@@ -1,26 +1,32 @@
-import { seedTransactions } from "./seed";
-import type { Transaction } from "./types";
+import type { Transaction, TransactionType } from "./types";
 
-// Demo transactions from the first version that had nothing to do with courses.
-const RETIRED = new Set([
-  "فاتورة صيانة أجهزة التكييف",
-  "شراء شاشات للمكاتب",
-  "سند صرف مواد تنظيف",
-  "تجديد عقد خدمات الطباعة",
-  "فاتورة قرطاسية المخازن",
-  "شراء رخص برامج مكتبية",
-  "فاتورة صيانة المصاعد",
-  "سند صرف ضيافة اجتماع",
-  "تعويض مصاريف نقل",
-  "عقد توريد أثاث مكتبي",
-  "فاتورة خدمات الإنترنت",
-  "شراء معدات سلامة",
-  "تحويل بند ميزانية الخدمات",
+export const OLD_KEYS = ["financial-coordination:transactions:v2", "financial-coordination:transactions:v1"];
+
+// Titles of earlier demo transactions, which the current demo data replaces.
+const OLD_DEMO = new Set([
+  "فاتورة صيانة أجهزة التكييف", "شراء شاشات للمكاتب", "سند صرف مواد تنظيف", "تجديد عقد خدمات الطباعة",
+  "فاتورة قرطاسية المخازن", "شراء رخص برامج مكتبية", "فاتورة صيانة المصاعد", "سند صرف ضيافة اجتماع",
+  "تعويض مصاريف نقل", "عقد توريد أثاث مكتبي", "فاتورة خدمات الإنترنت", "شراء معدات سلامة", "تحويل بند ميزانية الخدمات",
+  "رسوم دورة إعداد الميزانيات", "تكاليف دورة الأمن السيبراني", "تعويض مصاريف دورة تدريبية", "سند صرف مكافأة مدرب",
+  "عقد مركز تدريب للدورات", "تحويل بند ميزانية التدريب", "فاتورة طباعة مواد الدورات", "تسجيل موظفين في دورة تحليل البيانات",
+  "فاتورة قاعة دورة القيادة", "سند صرف ضيافة دورة تدريبية", "تعويض مصاريف نقل لحضور دورة", "عقد دورة اللغة الإنجليزية",
+  "رسوم دورة إدارة الوقت", "تسجيل موظفين في دورة خدمة العملاء", "تحويل ميزانية دورات الخدمات العامة",
 ]);
 
-/** Swaps the old demo transactions for course costs and keeps everything the user entered. */
-export function keepCoursesOnly(saved: Transaction[]): Transaction[] {
-  const kept = saved.filter((t) => !RETIRED.has(t.title.ar));
-  const taken = new Set(kept.map((t) => t.id));
-  return [...kept, ...seedTransactions().filter((t) => !taken.has(t.id))];
+const NEW_TYPE: Record<string, TransactionType> = { invoice: "fees", purchase: "fees", contract: "fees", reimbursement: "travel" };
+
+/** What the user entered themselves in an earlier version, in today's shape. */
+export function savedByEarlierVersions(): Transaction[] {
+  for (const key of OLD_KEYS) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) ?? "null");
+      if (!Array.isArray(saved)) continue;
+      return (saved as Transaction[])
+        .filter((t) => !OLD_DEMO.has(t.title.ar))
+        .map((t) => ({ ...t, type: NEW_TYPE[t.type] ?? "other", courseId: "", attachments: [] }));
+    } catch {
+      // Unreadable: try the version before it.
+    }
+  }
+  return [];
 }

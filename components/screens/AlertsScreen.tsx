@@ -7,7 +7,7 @@ import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n";
 import { useTransactions } from "@/lib/store";
-import { byDueDate, isDueSoon, isOverdue } from "@/lib/transactions";
+import { byDueDate, isDueSoon, isOverdue, lacksDocuments } from "@/lib/transactions";
 
 export function AlertsScreen() {
   const { t } = useI18n();
@@ -15,6 +15,7 @@ export function AlertsScreen() {
   if (!all) return <Loading />;
   const sections = [
     { title: t.alerts.overdue, items: all.filter(isOverdue), empty: t.home.noLate },
+    { title: t.alerts.missing, items: all.filter(lacksDocuments), empty: t.alerts.noMissing },
     { title: t.alerts.soon, items: all.filter(isDueSoon), empty: t.alerts.noSoon },
   ];
   return (

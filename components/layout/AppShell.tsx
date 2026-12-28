@@ -14,6 +14,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="brand-row">
           <Link href="/" className="brand">
             <strong>{t.appName}</strong>
+            <span>{t.administration}</span>
             <span>{t.department}</span>
           </Link>
           <LanguageToggle />

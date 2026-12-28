@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { CourseName } from "@/components/courses/CourseName";
 import { DateText } from "@/components/ui/DateText";
 import { useI18n } from "@/lib/i18n";
 import type { Transaction } from "@/lib/types";
 import { DueBadge } from "./DueBadge";
 import { EmployeeName } from "./EmployeeName";
+import { MissingDocuments } from "./MissingDocuments";
 import { StatusBadge } from "./StatusBadge";
 
 export function TransactionTable({ transactions }: { transactions: Transaction[] }) {
@@ -27,7 +29,8 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
           <tr key={tx.id}>
             <td>
               <Link href={`/transactions/${tx.id}`} className="row-link">{tx.title[lang]}</Link>
-              <span className="sub"><bdi>{tx.id}</bdi> · {t.dept[tx.department]}</span>
+              <span className="sub"><bdi>{tx.id}</bdi> · <CourseName id={tx.courseId} /></span>
+              <MissingDocuments transaction={tx} />
             </td>
             <td><StatusBadge status={tx.status} /></td>
             <td><EmployeeName id={tx.employeeId} /></td>

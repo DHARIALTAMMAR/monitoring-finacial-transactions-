@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BudgetFigures } from "@/components/courses/BudgetFigures";
 import { BarList } from "@/components/dashboard/BarList";
 import { PrayerTimes } from "@/components/dashboard/PrayerTimes";
 import { StatTile } from "@/components/dashboard/StatTile";
@@ -12,16 +13,18 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { budgetOf } from "@/lib/budget";
 import { useI18n } from "@/lib/i18n";
 import { EMPLOYEES } from "@/lib/seed";
-import { resetDemo, useTransactions } from "@/lib/store";
-import { byDueDate, isDueSoon, isOpen, isOverdue } from "@/lib/transactions";
+import { resetDemo, useCourses, useTransactions } from "@/lib/store";
+import { byDueDate, isDueSoon, isOpen, isOverdue, lacksDocuments } from "@/lib/transactions";
 import { STATUSES } from "@/lib/types";
 
 export function HomeScreen() {
   const { t, lang } = useI18n();
   const all = useTransactions();
-  if (!all) return <Loading />;
+  const courses = useCourses();
+  if (!all || !courses) return <Loading />;
 
   const open = all.filter(isOpen);
   const late = open.filter(isOverdue).sort(byDueDate);
@@ -34,10 +37,11 @@ export function HomeScreen() {
       <PrayerTimes />
       <div className="stats">
         <StatTile label={t.home.overdue} value={late.length} href="/transactions?show=overdue" tone="late" />
-        <StatTile label={t.home.soon} value={open.filter(isDueSoon).length} href="/transactions?show=soon" tone="soon" />
+        <StatTile label={t.alerts.missing} value={open.filter(lacksDocuments).length} href="/transactions?show=missing" tone="soon" />
+        <StatTile label={t.home.soon} value={open.filter(isDueSoon).length} href="/transactions?show=soon" />
         <StatTile label={t.home.open} value={open.length} href="/transactions?show=open" />
-        <StatTile label={t.home.completed} value={all.length - open.length} href="/transactions?show=completed" />
       </div>
+      <Card title={t.budget.title} aside={<Link href="/courses">{t.nav.courses}</Link>}><BudgetFigures budget={budgetOf(courses, all)} /></Card>
       <Card title={t.home.lateTitle} aside={<Link href="/alerts">{t.home.seeAll}</Link>}>
         {late.length ? <AlertList transactions={late.slice(0, 4)} /> : <EmptyState title={t.home.noLate} />}
       </Card>
@@ -60,6 +64,7 @@ export function HomeScreen() {
           })} />
         </Card>
       </div>
+      <Link href="/team">{t.team.title}: {t.team.intro}</Link>
       <ConfirmButton label={t.home.reset} question={t.home.resetAsk} onConfirm={resetDemo} />
     </>
   );
