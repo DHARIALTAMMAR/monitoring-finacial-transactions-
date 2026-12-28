@@ -112,6 +112,10 @@ main { width: 100%; max-width: 1240px; margin-inline: auto; padding: 32px; displ
 .status-review, .status-approval, .status-payment { background: var(--blue-soft); color: #14557f; }
 .status-hold { background: var(--soon-soft); color: var(--soon-ink); }
 .status-completed { background: var(--done-soft); color: var(--done-ink); }
+.age-old { background: var(--late-soft); color: var(--late-ink); }
+.age-new { background: var(--done-soft); color: var(--done-ink); }
+.date-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 12px; border-radius: 8px; background: var(--ground); font-size: .9375rem; }
+.date-summary:empty { display: none; }
 .due { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .875rem; font-weight: 500; white-space: nowrap; }
 .due-late { color: var(--late-ink); }
 .due-soon { color: var(--soon-ink); }

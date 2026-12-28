@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { AgeBadge } from "@/components/transactions/AgeBadge";
 import { DueBadge } from "@/components/transactions/DueBadge";
 import { EmployeeName } from "@/components/transactions/EmployeeName";
 import { HistoryList } from "@/components/transactions/HistoryList";
@@ -16,6 +17,7 @@ import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n";
 import { deleteTransaction, useTransactions } from "@/lib/store";
+import { isOpen } from "@/lib/transactions";
 
 export function DetailScreen({ id }: { id: string }) {
   const { t, lang, formatDate, formatMoney } = useI18n();
@@ -48,7 +50,7 @@ export function DetailScreen({ id }: { id: string }) {
         <ButtonLink href={`/transactions/${id}/edit`}>{t.detail.edit}</ButtonLink>
         <ConfirmButton label={t.detail.remove} question={t.detail.removeAsk} onConfirm={remove} />
       </PageHeader>
-      <div className="badges"><StatusBadge status={tx.status} /><DueBadge transaction={tx} /></div>
+      <div className="badges"><StatusBadge status={tx.status} />{isOpen(tx) && <AgeBadge dueDate={tx.dueDate} />}<DueBadge transaction={tx} /></div>
       <Card title={t.detail.progress}>
         <StageTrack status={tx.status} />
         {tx.status === "hold" && <p className="hold-note">{t.detail.holdNote}</p>}

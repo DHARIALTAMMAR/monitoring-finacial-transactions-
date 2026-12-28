@@ -10,8 +10,10 @@ import type { Dictionary } from "@/lib/dictionary";
 import { useI18n } from "@/lib/i18n";
 import { EMPLOYEES } from "@/lib/seed";
 import { addTransaction, updateTransaction } from "@/lib/store";
+import { isOpen } from "@/lib/transactions";
 import { DEPARTMENTS, PRIORITIES, TYPES } from "@/lib/types";
 import type { Department, Priority, Transaction, TransactionType } from "@/lib/types";
+import { DateSummary } from "./DateSummary";
 
 const DEFAULT_DAYS = 7;
 
@@ -94,6 +96,7 @@ export function TransactionForm({ transaction }: { transaction?: Transaction }) 
       <Field label={t.field.dueDate} error={errors.dueDate}>
         {(c) => <input {...c} type="date" min={values.receivedDate} value={values.dueDate} onChange={(e) => set("dueDate")(e.target.value)} />}
       </Field>
+      {(!transaction || isOpen(transaction)) && <DateSummary receivedDate={values.receivedDate} dueDate={values.dueDate} />}
       <Field label={t.field.amount} error={errors.amount}>
         {(c) => <input {...c} type="number" inputMode="decimal" min="0" step="0.001" value={values.amount} onChange={(e) => set("amount")(e.target.value)} />}
       </Field>
