@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DateText } from "@/components/ui/DateText";
 import { useI18n } from "@/lib/i18n";
 import type { Transaction } from "@/lib/types";
 import { DueBadge } from "./DueBadge";
@@ -8,7 +9,7 @@ import { EmployeeName } from "./EmployeeName";
 import { StatusBadge } from "./StatusBadge";
 
 export function TransactionTable({ transactions }: { transactions: Transaction[] }) {
-  const { t, lang, formatDate, formatMoney } = useI18n();
+  const { t, lang, formatMoney } = useI18n();
   return (
     <table className="table">
       <thead>
@@ -30,8 +31,8 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
             </td>
             <td><StatusBadge status={tx.status} /></td>
             <td><EmployeeName id={tx.employeeId} /></td>
-            <td className="nowrap">{formatDate(tx.receivedDate)}</td>
-            <td className="nowrap">{formatDate(tx.dueDate)}<DueBadge transaction={tx} /></td>
+            <td><DateText iso={tx.receivedDate} /></td>
+            <td><DateText iso={tx.dueDate} /><DueBadge transaction={tx} /></td>
             <td className="num nowrap">{formatMoney(tx.amount)}</td>
           </tr>
         ))}

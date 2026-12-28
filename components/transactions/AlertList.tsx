@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DateText } from "@/components/ui/DateText";
 import { useI18n } from "@/lib/i18n";
 import type { Transaction } from "@/lib/types";
 import { DueBadge } from "./DueBadge";
@@ -8,7 +9,7 @@ import { EmployeeName } from "./EmployeeName";
 import { StatusBadge } from "./StatusBadge";
 
 export function AlertList({ transactions }: { transactions: Transaction[] }) {
-  const { t, lang, formatDate } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <ul className="alert-list">
       {transactions.map((tx) => (
@@ -18,8 +19,8 @@ export function AlertList({ transactions }: { transactions: Transaction[] }) {
             <span className="sub"><bdi>{tx.id}</bdi> · <EmployeeName id={tx.employeeId} /></span>
           </div>
           <dl className="alert-dates">
-            <div><dt>{t.alerts.received}</dt><dd>{formatDate(tx.receivedDate)}</dd></div>
-            <div><dt>{t.alerts.due}</dt><dd>{formatDate(tx.dueDate)}</dd></div>
+            <div><dt>{t.alerts.received}</dt><dd><DateText iso={tx.receivedDate} /></dd></div>
+            <div><dt>{t.alerts.due}</dt><dd><DateText iso={tx.dueDate} /></dd></div>
           </dl>
           <div className="alert-state">
             <DueBadge transaction={tx} />

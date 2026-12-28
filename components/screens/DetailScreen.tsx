@@ -13,6 +13,7 @@ import { BackLink } from "@/components/ui/BackLink";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { DateText } from "@/components/ui/DateText";
 import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n";
@@ -20,7 +21,7 @@ import { deleteTransaction, useTransactions } from "@/lib/store";
 import { isOpen } from "@/lib/transactions";
 
 export function DetailScreen({ id }: { id: string }) {
-  const { t, lang, formatDate, formatMoney } = useI18n();
+  const { t, lang, formatMoney } = useI18n();
   const router = useRouter();
   const all = useTransactions();
   if (!all) return <Loading />;
@@ -30,8 +31,8 @@ export function DetailScreen({ id }: { id: string }) {
   const facts: [string, React.ReactNode][] = [
     [t.field.id, <bdi key="id">{tx.id}</bdi>],
     [t.field.employee, <EmployeeName key="employee" id={tx.employeeId} />],
-    [t.field.receivedDate, formatDate(tx.receivedDate)],
-    [t.field.dueDate, formatDate(tx.dueDate)],
+    [t.field.receivedDate, <DateText key="received" iso={tx.receivedDate} />],
+    [t.field.dueDate, <DateText key="due" iso={tx.dueDate} />],
     [t.field.amount, formatMoney(tx.amount)],
     [t.field.type, t.type[tx.type]],
     [t.field.department, t.dept[tx.department]],

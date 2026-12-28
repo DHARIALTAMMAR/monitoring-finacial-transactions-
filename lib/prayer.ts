@@ -27,6 +27,9 @@ function sunAt(ms: number) {
   return { declination: Math.asin(Math.sin(tilt) * Math.sin(longitude)), equation: gap > 12 ? gap - 24 : gap };
 }
 
+/** The calendar day in Kuwait, as YYYY-MM-DD. */
+export const kuwaitDay = (now: number) => new Date(now + UTC_OFFSET * 60 * MINUTE).toISOString().slice(0, 10);
+
 /** Prayer times on the Kuwait calendar day that contains `now`, to the minute. */
 export function prayerTimes(now: number): Record<Prayer, number> {
   const offset = UTC_OFFSET * 60 * MINUTE;

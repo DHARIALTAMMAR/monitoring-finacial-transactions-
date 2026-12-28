@@ -16,16 +16,18 @@ export function makeFormatters(lang: Lang) {
   const date = new Intl.DateTimeFormat(LOCALES[lang], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   // Kuwaiti dinar has three decimal places.
   const money = new Intl.NumberFormat("en", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  // Prayer times and today's date follow Kuwait's clock, wherever the browser is.
-  const day = new Intl.DateTimeFormat(LOCALES[lang], { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: KUWAIT_ZONE });
-  const hijri = new Intl.DateTimeFormat(HIJRI_LOCALES[lang], { day: "numeric", month: "long", year: "numeric", timeZone: KUWAIT_ZONE });
+  const day = new Intl.DateTimeFormat(LOCALES[lang], { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const hijri = new Intl.DateTimeFormat(HIJRI_LOCALES[lang], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  // Prayer times follow Kuwait's clock, wherever the browser is.
   const time = new Intl.DateTimeFormat(LOCALES[lang], { hour: "numeric", minute: "2-digit", hour12: true, timeZone: KUWAIT_ZONE });
   const [hourUnit, minuteUnit, and] = lang === "ar" ? ["س", "د", " و"] : ["h", "min", " "];
   const plural = new Intl.PluralRules(lang);
   return {
     formatDate: (iso: string) => date.format(new Date(iso)),
-    formatDay: (ms: number) => day.format(ms),
-    formatHijri: (ms: number) => hijri.format(ms),
+    formatDay: (iso: string) => day.format(new Date(iso)),
+    formatHijri: (dayOfMonth: number, month: string, year: number) => `${dayOfMonth} ${month} ${year} ${lang === "ar" ? "هـ" : "AH"}`,
+    /** The browser's own Hijri calendar, for when the API cannot be reached. */
+    formatHijriBackup: (iso: string) => hijri.format(new Date(iso)),
     formatTime: (ms: number) => time.format(ms),
     formatWait: (minutes: number) => {
       const hours = Math.floor(minutes / 60);

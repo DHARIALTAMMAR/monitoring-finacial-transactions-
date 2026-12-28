@@ -96,7 +96,7 @@ export function TransactionForm({ transaction }: { transaction?: Transaction }) 
       <Field label={t.field.dueDate} error={errors.dueDate}>
         {(c) => <input {...c} type="date" min={values.receivedDate} value={values.dueDate} onChange={(e) => set("dueDate")(e.target.value)} />}
       </Field>
-      {(!transaction || isOpen(transaction)) && <DateSummary receivedDate={values.receivedDate} dueDate={values.dueDate} />}
+      <DateSummary receivedDate={values.receivedDate} dueDate={values.dueDate} closed={transaction && !isOpen(transaction)} />
       <Field label={t.field.amount} error={errors.amount}>
         {(c) => <input {...c} type="number" inputMode="decimal" min="0" step="0.001" value={values.amount} onChange={(e) => set("amount")(e.target.value)} />}
       </Field>

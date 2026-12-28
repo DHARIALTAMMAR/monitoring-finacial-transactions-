@@ -34,6 +34,7 @@ const ar = {
     late: (d: string) => `متأخرة ${d}`, left: (d: string) => `باقي ${d}`,
     today: "تستحق اليوم", done: "منتهية",
   },
+  dateJoin: " الموافق ",
   age: { old: "قديمة", new: "جديدة", today: "اليوم", ago: (d: string) => `قبل ${d}` },
   home: {
     title: "نظرة عامة", intro: "حالة معاملات القسم اليوم.",
@@ -115,6 +116,7 @@ const en: Dictionary = {
     late: (d) => `${d} late`, left: (d) => `${d} left`,
     today: "Due today", done: "Closed",
   },
+  dateJoin: ", ",
   age: { old: "Old", new: "New", today: "today", ago: (d) => `${d} ago` },
   home: {
     title: "Overview", intro: "Where the department's transactions stand today.",
