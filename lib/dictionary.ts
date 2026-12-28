@@ -1,3 +1,4 @@
+import type { Prayer } from "./prayer";
 import type { Department, Lang, Priority, Status, TransactionType } from "./types";
 
 export const LANG_COOKIE = "lang";
@@ -39,6 +40,12 @@ const ar = {
     lateTitle: "معاملات متأخرة تحتاج إلى إجراء", noLate: "لا توجد معاملات متأخرة.",
     seeAll: "عرض كل التنبيهات", byStatus: "المعاملات حسب الحالة", byEmployee: "المعاملات المفتوحة لكل موظف",
     onTime: "في الموعد", reset: "استعادة البيانات التجريبية", resetAsk: "سيُحذف كل ما أدخلته. متابعة؟",
+  },
+  prayer: {
+    title: "أوقات الصلاة في مدينة الكويت",
+    names: { fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" } as Record<Prayer, string>,
+    next: (name: string, wait: string) => `الصلاة القادمة: ${name} بعد ${wait}`,
+    note: "الأوقات محسوبة فلكيًا، وقد تختلف دقيقة أو دقيقتين عن التقويم الرسمي.",
   },
   list: {
     title: "المعاملات", intro: "ابحث عن أي معاملة واعرف حالتها والموظف المسؤول عنها.",
@@ -113,6 +120,12 @@ const en: Dictionary = {
     lateTitle: "Overdue transactions that need action", noLate: "Nothing is overdue.",
     seeAll: "See all alerts", byStatus: "Transactions by status", byEmployee: "Open transactions per employee",
     onTime: "On time", reset: "Restore demo data", resetAsk: "This removes everything you entered. Continue?",
+  },
+  prayer: {
+    title: "Prayer times in Kuwait City",
+    names: { fajr: "Fajr", sunrise: "Sunrise", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha" },
+    next: (name, wait) => `Next prayer: ${name} in ${wait}`,
+    note: "Times are calculated and may differ from the official calendar by a minute or two.",
   },
   list: {
     title: "Transactions", intro: "Find any transaction, its status and who is responsible for it.",

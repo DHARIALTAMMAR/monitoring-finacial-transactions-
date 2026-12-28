@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { BarList } from "@/components/dashboard/BarList";
+import { PrayerTimes } from "@/components/dashboard/PrayerTimes";
 import { StatTile } from "@/components/dashboard/StatTile";
 import { AlertList } from "@/components/transactions/AlertList";
 import { ButtonLink } from "@/components/ui/Button";
@@ -30,6 +31,7 @@ export function HomeScreen() {
       <PageHeader title={t.home.title} intro={t.home.intro}>
         <ButtonLink href="/transactions/new" variant="primary"><Icon name="plus" />{t.list.add}</ButtonLink>
       </PageHeader>
+      <PrayerTimes />
       <div className="stats">
         <StatTile label={t.home.overdue} value={late.length} href="/transactions?show=overdue" tone="late" />
         <StatTile label={t.home.soon} value={open.filter(isDueSoon).length} href="/transactions?show=soon" tone="soon" />
