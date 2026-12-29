@@ -1,19 +1,31 @@
 import "server-only";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { SESSION_COOKIE, supabaseConfig } from "@/lib/supabase-config";
 
 export const BUCKET = "claim-documents";
 
-let client: SupabaseClient | undefined;
+export class SignedOut extends Error {}
 
-/**
- * The secret key passes every lock on the tables, so it stays on the server.
- * Until sign-in is added, whoever can open the app can do everything it does.
- */
-export function supabase() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Set SUPABASE_URL and SUPABASE_SECRET_KEY in .env.local");
-  return (client ??= createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }));
+/** Talks to Supabase as the person whose session cookie came with the request. */
+export async function createSession() {
+  const store = await cookies();
+  const { url, key } = supabaseConfig();
+  return createServerClient(url, key, {
+    cookieOptions: SESSION_COOKIE,
+    cookies: {
+      getAll: () => store.getAll(),
+      setAll: (list) => list.forEach(({ name, value, options }) => store.set(name, value, options)),
+    },
+  });
+}
+
+/** The database for signed-in staff. Every read and change starts here. */
+export async function database() {
+  const session = await createSession();
+  const { data } = await session.auth.getClaims();
+  if (!data) throw new SignedOut("Not signed in");
+  return session;
 }
 
 /** The data of an answer, or an exception when the database refused. */

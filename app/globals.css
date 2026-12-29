@@ -48,6 +48,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .demo-note { margin-block-start: auto; padding-inline: 8px; }
 .lang-toggle { min-height: 40px; padding: 4px 16px; border: 1px solid #5c7f95; border-radius: 8px; background: none; color: #fff; cursor: pointer; }
 .lang-toggle:hover { background: #1d4a68; }
+.brand-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sign-in { max-width: 480px; min-height: 100dvh; align-content: center; }
+.sign-in-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px; border-radius: var(--radius); background: var(--deep); color: #fff; }
+.sign-in-form { display: grid; gap: 16px; }
 .nav { display: grid; gap: 4px; }
 .nav a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px; border-radius: 8px; color: #dbe7ee; text-decoration: none; }
 .nav a:hover { background: #1d4a68; }

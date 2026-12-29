@@ -1,7 +1,7 @@
 const MAX_BYTES = 10 * 1024 * 1024;
 export const ACCEPTED_FILES = ["application/pdf", "image/jpeg", "image/png"];
 
-export const fileProblem = (file: File): "badType" | "tooBig" | null =>
+export const fileProblem = (file: Pick<File, "type" | "size">): "badType" | "tooBig" | null =>
   !ACCEPTED_FILES.includes(file.type) ? "badType" : file.size > MAX_BYTES ? "tooBig" : null;
 
 /** Downloads a file made in the browser. */

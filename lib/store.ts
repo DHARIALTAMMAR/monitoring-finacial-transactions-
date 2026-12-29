@@ -16,6 +16,8 @@ async function load() {
   const turn = ++latest;
   try {
     const response = await fetch("/api/data", { cache: "no-store" });
+    // The session ended: signing in again is the only way on.
+    if (response.status === 401) return window.location.replace("/sign-in");
     if (!response.ok) throw new Error(`Data request answered ${response.status}`);
     const next = (await response.json()) as AppData;
     // A newer request is on its way and will bring newer data.
@@ -74,11 +76,13 @@ export const updateTransaction = (id: string, input: TransactionInput) => save(a
 export const setStatus = (id: string, status: Status) => save(actions.moveClaim(id, status));
 export const deleteTransaction = (id: string) => save(actions.removeClaim(id));
 
-export function addAttachment(claimId: string, kind: DocumentKind, file: File) {
-  const form = new FormData();
-  form.set("file", file);
-  return save(actions.attachDocument(claimId, kind, form));
+async function upload(claimId: string, kind: DocumentKind, file: File) {
+  const { path, url } = await actions.prepareUpload(claimId, { type: file.type, size: file.size });
+  const sent = await fetch(url, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+  if (!sent.ok) throw new Error(`Storage answered ${sent.status}`);
+  return actions.attachDocument(claimId, kind, file.name, path);
 }
+export const addAttachment = (claimId: string, kind: DocumentKind, file: File) => save(upload(claimId, kind, file));
 export const deleteAttachment = (id: string) => save(actions.removeDocument(id));
 
 export const addCourse = (input: CourseInput) => save(actions.createCourse(input));

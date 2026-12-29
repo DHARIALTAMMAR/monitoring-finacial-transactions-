@@ -1,6 +1,6 @@
 import "server-only";
 import type { AppData, Attachment, Course, HistoryEvent, Provider, Transaction } from "@/lib/types";
-import { supabase, unwrap } from "./supabase";
+import { database, unwrap } from "./supabase";
 
 /** The app shows FC-1001 where the database holds 1001. */
 export const PREFIX = { provider: "TP-", course: "CR-", claim: "FC-" } as const;
@@ -20,9 +20,10 @@ const PAGE = 1000;
 
 /** Supabase answers with at most 1000 rows, so longer tables are read in pages. */
 async function readAll<Row>(table: string, columns: string, newestFirst: boolean) {
+  const db = await database();
   const rows: Row[] = [];
   for (;;) {
-    const page = unwrap(await supabase().from(table).select(columns)
+    const page = unwrap(await db.from(table).select(columns)
       .order("id", { ascending: !newestFirst }).range(rows.length, rows.length + PAGE - 1)) as Row[];
     rows.push(...page);
     if (page.length < PAGE) return rows;

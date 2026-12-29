@@ -2,11 +2,11 @@
 
 import { fileProblem } from "./files";
 import { PREFIX } from "./server/data";
-import { BUCKET, supabase, unwrap } from "./server/supabase";
+import { BUCKET, database, unwrap } from "./server/supabase";
 import { DOCUMENTS, type CourseInput, type DocumentKind, type Status, type TransactionInput } from "./types";
 
 // The database checks amounts, dates and list values itself and refuses what is wrong.
-// When sign-in is added, every action here must first check who is calling.
+// database() refuses anyone who is not signed in.
 
 /** FC-1001 to 1001. */
 function rowId(kind: keyof typeof PREFIX, id: string) {
@@ -16,18 +16,18 @@ function rowId(kind: keyof typeof PREFIX, id: string) {
 }
 
 async function insert(kind: keyof typeof PREFIX, table: string, row: object) {
-  const { id } = unwrap(await supabase().from(table).insert(row).select("id").single());
+  const { id } = unwrap(await (await database()).from(table).insert(row).select("id").single());
   return PREFIX[kind] + id;
 }
 
 /** Fails when the row is no longer there, for example after a colleague deleted it. */
 async function update(kind: keyof typeof PREFIX, table: string, id: string, row: object) {
-  unwrap(await supabase().from(table).update(row).eq("id", rowId(kind, id)).select("id").single());
+  unwrap(await (await database()).from(table).update(row).eq("id", rowId(kind, id)).select("id").single());
   return id;
 }
 
 async function remove(kind: keyof typeof PREFIX, table: string, id: string) {
-  unwrap(await supabase().from(table).delete().eq("id", rowId(kind, id)).select("id"));
+  unwrap(await (await database()).from(table).delete().eq("id", rowId(kind, id)).select("id"));
   return id;
 }
 
@@ -44,7 +44,7 @@ export const editClaim = async (id: string, input: TransactionInput) => update("
 export const moveClaim = async (id: string, status: Status) => update("claim", "claims", id, { status });
 
 export async function removeClaim(id: string) {
-  const files = unwrap(await supabase().from("claim_documents").select("file_path").eq("claim_id", rowId("claim", id)));
+  const files = unwrap(await (await database()).from("claim_documents").select("file_path").eq("claim_id", rowId("claim", id)));
   await remove("claim", "claims", id);
   await discardFiles(files.map((f) => f.file_path));
   return id;
@@ -56,19 +56,30 @@ export async function removeClaim(id: string) {
 async function discardFiles(paths: string[]) {
   const real = paths.filter((path) => !path.startsWith("demo/"));
   if (real.length === 0) return;
-  const { error } = await supabase().storage.from(BUCKET).remove(real);
+  const { error } = await (await database()).storage.from(BUCKET).remove(real);
   if (error) console.error("Files left in storage:", error.message);
 }
 
 const EXTENSION: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
 
-export async function attachDocument(claimId: string, kind: DocumentKind, form: FormData) {
-  const file = form.get("file");
-  if (!(file instanceof File) || fileProblem(file) || !DOCUMENTS.includes(kind)) throw new Error("File refused");
+/**
+ * Gives the browser a link to send one file straight to storage, because the
+ * host accepts far smaller requests than the largest document.
+ */
+export async function prepareUpload(claimId: string, file: { type: string; size: number }) {
+  if (fileProblem(file)) throw new Error("File refused");
+  const path = `claims/${rowId("claim", claimId)}/${crypto.randomUUID()}.${EXTENSION[file.type]}`;
+  const { signedUrl } = unwrap(await (await database()).storage.from(BUCKET).createSignedUploadUrl(path));
+  return { path, url: signedUrl };
+}
+
+/** Adds an uploaded file to its claim. */
+export async function attachDocument(claimId: string, kind: DocumentKind, name: string, path: string) {
   const claim = rowId("claim", claimId);
-  const path = `claims/${claim}/${crypto.randomUUID()}.${EXTENSION[file.type]}`;
-  unwrap(await supabase().storage.from(BUCKET).upload(path, file, { contentType: file.type }));
-  const { error } = await supabase().from("claim_documents").insert({ claim_id: claim, kind, file_name: file.name, file_path: path });
+  if (!DOCUMENTS.includes(kind) || !new RegExp(`^claims/${claim}/[0-9a-f-]{36}\\.(pdf|jpg|png)$`).test(path)) throw new Error("File refused");
+  const db = await database();
+  unwrap(await db.storage.from(BUCKET).info(path));
+  const { error } = await db.from("claim_documents").insert({ claim_id: claim, kind, file_name: name, file_path: path });
   if (error) {
     await discardFiles([path]);
     throw new Error(error.message);
@@ -77,7 +88,7 @@ export async function attachDocument(claimId: string, kind: DocumentKind, form: 
 }
 
 export async function removeDocument(id: string) {
-  const removed = unwrap(await supabase().from("claim_documents").delete().eq("id", Number(id)).select("file_path"));
+  const removed = unwrap(await (await database()).from("claim_documents").delete().eq("id", Number(id)).select("file_path"));
   await discardFiles(removed.map((d) => d.file_path));
   return id;
 }

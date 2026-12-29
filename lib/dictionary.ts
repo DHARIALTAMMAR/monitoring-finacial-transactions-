@@ -12,6 +12,11 @@ const ar = {
   skip: "انتقل إلى المحتوى",
   mainNav: "القائمة الرئيسية",
   loading: "جارٍ التحميل",
+  auth: {
+    title: "تسجيل الدخول", email: "البريد الإلكتروني", password: "كلمة المرور", signIn: "دخول", busy: "جارٍ الدخول…", signOut: "خروج",
+    bad: "البريد الإلكتروني أو كلمة المرور غير صحيحة.", many: "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+    down: "تعذّر تسجيل الدخول الآن. حاول مرة أخرى.", help: "للموظفين فقط. إذا لم يكن لديك حساب، فاطلبه من مسؤول التطبيق.",
+  },
   sync: { load: "تعذّر الاتصال بقاعدة البيانات.", save: "لم يُحفظ التغيير. تحقق من الاتصال وحاول مرة أخرى.", retry: "تحديث البيانات" },
   nav: { home: "الرئيسية", courses: "الدورات", transactions: "المطالبات", workflow: "سير العمل", alerts: "التنبيهات", reports: "التقارير", team: "الموظفون" },
   status: {
@@ -130,6 +135,11 @@ const en: Dictionary = {
   skip: "Skip to content",
   mainNav: "Main menu",
   loading: "Loading",
+  auth: {
+    title: "Sign in", email: "Email", password: "Password", signIn: "Sign in", busy: "Signing in…", signOut: "Sign out",
+    bad: "The email or password is not correct.", many: "Too many tries. Wait a little, then try again.",
+    down: "Sign-in is not working right now. Try again.", help: "For staff only. If you have no account, ask the person who manages the app.",
+  },
   sync: { load: "Could not reach the database.", save: "The change was not saved. Check the connection and try again.", retry: "Refresh data" },
   nav: { home: "Home", courses: "Courses", transactions: "Claims", workflow: "Workflow", alerts: "Alerts", reports: "Reports", team: "Team" },
   status: {

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { useI18n } from "@/lib/i18n";
 import { LanguageToggle } from "./LanguageToggle";
 import { SyncNotice } from "./SyncNotice";
@@ -8,6 +10,7 @@ import { NavLinks } from "./NavLinks";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
+  if (usePathname() === "/sign-in") return children;
   return (
     <div className="shell">
       <a className="skip" href="#main">{t.skip}</a>
@@ -18,7 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span>{t.administration}</span>
             <span>{t.department}</span>
           </Link>
-          <LanguageToggle />
+          <div className="brand-actions"><LanguageToggle /><SignOutButton /></div>
         </div>
         <NavLinks />
         <p className="demo-note">{t.demoNote}</p>
