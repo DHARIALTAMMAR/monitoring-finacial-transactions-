@@ -1,5 +1,5 @@
--- Accounts are made by the app's manager only: public sign-ups must stay off in the Auth settings.
--- Everyone who can sign in is staff and may work with all claims.
+-- Everyone who can sign in may work with all claims. While public sign-ups are on in the
+-- Auth settings, that means anyone with an email, so keep only made-up data here.
 create policy "staff" on public.providers for all to authenticated using (true) with check (true);
 create policy "staff" on public.courses for all to authenticated using (true) with check (true);
 create policy "staff" on public.claims for all to authenticated using (true) with check (true);

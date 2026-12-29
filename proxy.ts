@@ -1,8 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAuthPage, SIGN_IN } from "@/lib/auth-pages";
 import { SESSION_COOKIE, supabaseConfig } from "@/lib/supabase-config";
-
-const SIGN_IN = "/sign-in";
 
 /** Renews the session and sends anyone who is not signed in to the sign-in page. */
 export async function proxy(request: NextRequest) {
@@ -22,8 +21,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const path = request.nextUrl.pathname;
-  const atSignIn = path === SIGN_IN;
-  if (Boolean(data) !== atSignIn) return response;
+  if (Boolean(data) !== isAuthPage(path)) return response;
 
   const answer = !data && path.startsWith("/api/")
     ? NextResponse.json({ error: "Not signed in" }, { status: 401 })

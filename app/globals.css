@@ -52,6 +52,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sign-in { max-width: 480px; min-height: 100dvh; align-content: center; }
 .sign-in-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px; border-radius: var(--radius); background: var(--deep); color: #fff; }
 .sign-in-form { display: grid; gap: 16px; }
+.auth-sent { color: var(--done-ink); }
 .nav { display: grid; gap: 4px; }
 .nav a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px; border-radius: 8px; color: #dbe7ee; text-decoration: none; }
 .nav a:hover { background: #1d4a68; }

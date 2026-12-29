@@ -1,10 +1,10 @@
 "use client";
 
-import { SignInForm } from "@/components/auth/SignInForm";
+import { AuthForm } from "@/components/auth/AuthForm";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { useI18n } from "@/lib/i18n";
 
-export function SignInScreen() {
+export function AuthScreen({ isNew }: { isNew?: boolean }) {
   const { t } = useI18n();
   return (
     <main className="sign-in">
@@ -16,7 +16,7 @@ export function SignInScreen() {
         </div>
         <LanguageToggle />
       </div>
-      <SignInForm />
+      <AuthForm isNew={isNew} />
     </main>
   );
 }

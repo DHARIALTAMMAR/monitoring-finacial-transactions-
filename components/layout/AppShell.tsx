@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SignOutButton } from "@/components/auth/SignOutButton";
+import { isAuthPage } from "@/lib/auth-pages";
 import { useI18n } from "@/lib/i18n";
 import { LanguageToggle } from "./LanguageToggle";
 import { SyncNotice } from "./SyncNotice";
@@ -10,7 +11,7 @@ import { NavLinks } from "./NavLinks";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
-  if (usePathname() === "/sign-in") return children;
+  if (isAuthPage(usePathname())) return children;
   return (
     <div className="shell">
       <a className="skip" href="#main">{t.skip}</a>

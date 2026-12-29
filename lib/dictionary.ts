@@ -1,3 +1,4 @@
+import type { AuthAnswer } from "./auth";
 import type { Prayer } from "./prayer";
 import type { Department, DocumentKind, Lang, Priority, Status, TransactionType } from "./types";
 
@@ -13,9 +14,14 @@ const ar = {
   mainNav: "القائمة الرئيسية",
   loading: "جارٍ التحميل",
   auth: {
-    title: "تسجيل الدخول", email: "البريد الإلكتروني", password: "كلمة المرور", signIn: "دخول", busy: "جارٍ الدخول…", signOut: "خروج",
-    bad: "البريد الإلكتروني أو كلمة المرور غير صحيحة.", many: "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
-    down: "تعذّر تسجيل الدخول الآن. حاول مرة أخرى.", help: "للموظفين فقط. إذا لم يكن لديك حساب، فاطلبه من مسؤول التطبيق.",
+    title: "تسجيل الدخول", newTitle: "إنشاء حساب", email: "البريد الإلكتروني", password: "كلمة المرور", passwordHint: "8 أحرف على الأقل",
+    signIn: "دخول", signUp: "إنشاء الحساب", signOut: "خروج", busy: "لحظة…", noAccount: "ليس لديك حساب؟", haveAccount: "لديك حساب؟",
+    answer: {
+      bad: "البريد الإلكتروني أو كلمة المرور غير صحيحة.", many: "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+      down: "لم ينجح الطلب. حاول مرة أخرى.", short: "كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل.",
+      taken: "لهذا البريد حساب من قبل. سجّل الدخول.", invalid: "البريد الإلكتروني غير صحيح.", closed: "لا يمكن إنشاء حساب بهذا البريد الآن.",
+      unconfirmed: "أكّد بريدك من الرسالة التي وصلتك، ثم سجّل الدخول.", sent: "أرسلنا رسالة إلى بريدك. افتح الرابط فيها، ثم سجّل الدخول.",
+    } as Record<AuthAnswer, string>,
   },
   sync: { load: "تعذّر الاتصال بقاعدة البيانات.", save: "لم يُحفظ التغيير. تحقق من الاتصال وحاول مرة أخرى.", retry: "تحديث البيانات" },
   nav: { home: "الرئيسية", courses: "الدورات", transactions: "المطالبات", workflow: "سير العمل", alerts: "التنبيهات", reports: "التقارير", team: "الموظفون" },
@@ -136,9 +142,14 @@ const en: Dictionary = {
   mainNav: "Main menu",
   loading: "Loading",
   auth: {
-    title: "Sign in", email: "Email", password: "Password", signIn: "Sign in", busy: "Signing in…", signOut: "Sign out",
-    bad: "The email or password is not correct.", many: "Too many tries. Wait a little, then try again.",
-    down: "Sign-in is not working right now. Try again.", help: "For staff only. If you have no account, ask the person who manages the app.",
+    title: "Sign in", newTitle: "Create account", email: "Email", password: "Password", passwordHint: "at least 8 characters",
+    signIn: "Sign in", signUp: "Create account", signOut: "Sign out", busy: "One moment…", noAccount: "No account yet?", haveAccount: "Already have an account?",
+    answer: {
+      bad: "The email or password is not correct.", many: "Too many tries. Wait a little, then try again.",
+      down: "That did not work. Try again.", short: "The password is too weak. Use at least 8 characters.",
+      taken: "This email already has an account. Sign in.", invalid: "The email address is not valid.", closed: "An account cannot be made with this email right now.",
+      unconfirmed: "Confirm your email from the message we sent, then sign in.", sent: "We sent you an email. Open the link in it, then sign in.",
+    },
   },
   sync: { load: "Could not reach the database.", save: "The change was not saved. Check the connection and try again.", retry: "Refresh data" },
   nav: { home: "Home", courses: "Courses", transactions: "Claims", workflow: "Workflow", alerts: "Alerts", reports: "Reports", team: "Team" },

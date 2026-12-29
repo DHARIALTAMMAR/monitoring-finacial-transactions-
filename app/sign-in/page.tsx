@@ -1,5 +1,5 @@
-import { SignInScreen } from "@/components/screens/SignInScreen";
+import { AuthScreen } from "@/components/screens/AuthScreen";
 
 export default function SignInPage() {
-  return <SignInScreen />;
+  return <AuthScreen />;
 }
