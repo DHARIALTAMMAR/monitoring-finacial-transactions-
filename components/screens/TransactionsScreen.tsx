@@ -27,7 +27,7 @@ function applyFilters(all: Transaction[], { query, show, employee, sort }: Filte
   const matches = (tx: Transaction) =>
     (!show || (GROUPS[show]?.(tx) ?? tx.status === show)) &&
     (!employee || tx.employeeId === employee) &&
-    (!words || [tx.id, tx.title.ar, tx.title.en].some((text) => text.toLowerCase().includes(words)));
+    (!words || [tx.id, tx.title].some((text) => text.toLowerCase().includes(words)));
   return all.filter(matches).sort(SORTS[sort]);
 }
 

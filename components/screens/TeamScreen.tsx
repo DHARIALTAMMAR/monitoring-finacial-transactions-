@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n";
-import { EMPLOYEES } from "@/lib/seed";
+import { EMPLOYEES } from "@/lib/employees";
 import { useTransactions } from "@/lib/store";
 import { isOpen, isOverdue } from "@/lib/transactions";
 

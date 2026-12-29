@@ -8,7 +8,7 @@ import { addDays, today } from "@/lib/dates";
 import type { Dictionary } from "@/lib/dictionary";
 import { hasCivilId, useForm } from "@/lib/form";
 import { useI18n } from "@/lib/i18n";
-import { EMPLOYEES } from "@/lib/seed";
+import { EMPLOYEES } from "@/lib/employees";
 import { addTransaction, updateTransaction } from "@/lib/store";
 import { isOpen } from "@/lib/transactions";
 import { DEPARTMENTS, PRIORITIES, TYPES } from "@/lib/types";
@@ -48,10 +48,10 @@ interface Props {
 export function TransactionForm({ transaction, courses, courseId }: Props) {
   const { t, lang } = useI18n();
   const router = useRouter();
-  const { values, errors, set, onSubmit } = useForm<Values>(() =>
+  const { values, errors, busy, set, onSubmit } = useForm<Values>(() =>
     transaction
       ? {
-        title: transaction.title[lang], notes: transaction.notes[lang], type: transaction.type, department: transaction.department,
+        title: transaction.title, notes: transaction.notes, type: transaction.type, department: transaction.department,
         amount: String(transaction.amount), receivedDate: transaction.receivedDate, dueDate: transaction.dueDate,
         priority: transaction.priority, employeeId: transaction.employeeId, courseId: transaction.courseId,
       }
@@ -62,7 +62,7 @@ export function TransactionForm({ transaction, courses, courseId }: Props) {
     ["", t.form.choose], ...keys.map((key): [string, string] => [key, labels[key]]),
   ];
 
-  function save() {
+  async function save() {
     const input = {
       title: values.title.trim(),
       notes: values.notes.trim(),
@@ -75,8 +75,8 @@ export function TransactionForm({ transaction, courses, courseId }: Props) {
       department: values.department as Department,
       priority: values.priority as Priority,
     };
-    if (transaction) updateTransaction(transaction.id, input);
-    router.push(`/transactions/${transaction ? transaction.id : addTransaction(input)}`);
+    const id = await (transaction ? updateTransaction(transaction.id, input) : addTransaction(input));
+    if (id) router.push(`/transactions/${id}`);
   }
 
   return (
@@ -87,7 +87,7 @@ export function TransactionForm({ transaction, courses, courseId }: Props) {
       <Field label={t.field.course} error={errors.courseId} wide>
         {(c) => (
           <Select {...c} value={values.courseId} onChange={set("courseId")}
-            options={[["", t.form.choose], ...courses.map((course): [string, string] => [course.id, `${course.title[lang]} (${course.id})`])]} />
+            options={[["", t.form.choose], ...courses.map((course): [string, string] => [course.id, `${course.title} (${course.id})`])]} />
         )}
       </Field>
       <Field label={t.field.type} error={errors.type}>
@@ -120,7 +120,7 @@ export function TransactionForm({ transaction, courses, courseId }: Props) {
       </Field>
       <CourseAllowance courseId={values.courseId} amount={Number(values.amount)} editing={transaction?.id} />
       <div className="actions field-wide">
-        <Button type="submit" variant="primary">{transaction ? t.form.saveEdit : t.form.save}</Button>
+        <Button type="submit" variant="primary" disabled={busy}>{transaction ? t.form.saveEdit : t.form.save}</Button>
         <ButtonLink href={transaction ? `/transactions/${transaction.id}` : "/transactions"}>{t.form.cancel}</ButtonLink>
       </div>
     </form>

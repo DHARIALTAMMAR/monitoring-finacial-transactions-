@@ -14,7 +14,7 @@ import { useI18n } from "@/lib/i18n";
 import { useCourses, useProviders, useTransactions } from "@/lib/store";
 
 export function CoursesScreen() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const courses = useCourses();
   const providers = useProviders();
   const claims = useTransactions();
@@ -25,7 +25,7 @@ export function CoursesScreen() {
   const words = query.trim().toLowerCase();
   const results = courses
     .filter((c) => (!provider || c.providerId === provider) &&
-      [c.id, c.title.ar, c.title.en].some((text) => text.toLowerCase().includes(words)))
+      [c.id, c.title].some((text) => text.toLowerCase().includes(words)))
     .sort((a, b) => b.startDate.localeCompare(a.startDate));
 
   return (
@@ -41,7 +41,7 @@ export function CoursesScreen() {
         <Field label={t.field.provider}>
           {(c) => (
             <Select {...c} value={provider} onChange={setProvider}
-              options={[["", t.course.allProviders], ...providers.map((p): [string, string] => [p.id, p.name[lang]])]} />
+              options={[["", t.course.allProviders], ...providers.map((p): [string, string] => [p.id, p.name])]} />
           )}
         </Field>
       </div>

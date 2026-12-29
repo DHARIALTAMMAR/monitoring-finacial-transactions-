@@ -9,11 +9,11 @@ import { BudgetFigures } from "./BudgetFigures";
 import { ProviderName } from "./ProviderName";
 
 export function CourseCard({ course, budget }: { course: Course; budget: Budget }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   return (
     <article className="tx-card">
       <div>
-        <Link href={`/courses/${course.id}`} className="row-link">{course.title[lang]}</Link>
+        <Link href={`/courses/${course.id}`} className="row-link">{course.title}</Link>
         <span className="sub"><bdi>{course.id}</bdi> · <ProviderName id={course.providerId} /></span>
       </div>
       <dl className="tx-facts">

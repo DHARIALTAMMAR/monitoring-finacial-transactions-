@@ -1,112 +1,90 @@
 "use client";
 
-import { createCollection } from "./collection";
-import { today } from "./dates";
-import { removeAllFiles, removeFile } from "./files";
-import { OLD_KEYS, reassign, savedByEarlierVersions } from "./migrate";
-import { seedCourses, seedProviders, seedTransactions } from "./seed";
-import type { Attachment, Course, CourseInput, HistoryEvent, Localized, Provider, Status, Transaction, TransactionInput } from "./types";
+import { useSyncExternalStore } from "react";
+import * as actions from "./actions";
+import type { AppData, CourseInput, DocumentKind, Status, TransactionInput } from "./types";
 
-const transactions = createCollection<Transaction>("financial-coordination:claims:v3", () => {
-  const own = savedByEarlierVersions().map(reassign);
-  const taken = new Set(own.map((t) => t.id));
-  return [...own, ...seedTransactions().filter((t) => !taken.has(t.id))];
-}, reassign);
-const courses = createCollection<Course>("financial-coordination:courses:v1", seedCourses);
-const providers = createCollection<Provider>("financial-coordination:providers:v1", seedProviders);
+/* The browser's copy of the database, read again after every change. */
 
-export const useTransactions = transactions.useItems;
-export const useCourses = courses.useItems;
-export const useProviders = providers.useItems;
+let data: AppData | null = null;
+let problem: "load" | "save" | null = null;
+let latest = 0;
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((listener) => listener());
 
-const both = (text: string): Localized => ({ ar: text, en: text });
-/** Keeps the other language's text when the field was not touched. */
-const retitle = (old: Localized, text: string) => (Object.values(old).includes(text) ? old : both(text));
-
-function nextId(prefix: string, items: { id: string }[], start: number) {
-  const last = items.reduce((max, { id }) => Math.max(max, Number(id.slice(prefix.length)) || 0), start);
-  return `${prefix}${last + 1}`;
-}
-
-/* Claims */
-
-const statusEvent = (status: Status, employeeId: string): HistoryEvent => ({
-  date: today(), kind: "status", status, employeeId,
-});
-
-const change = (id: string, edit: (t: Transaction) => Transaction) =>
-  transactions.write(transactions.read().map((t) => (t.id === id ? edit(t) : t)));
-
-export function addTransaction(input: TransactionInput): string {
-  const all = transactions.read();
-  const id = nextId("FC-", all, 1000);
-  const event = { ...statusEvent("received", input.employeeId), date: input.receivedDate };
-  transactions.write([
-    { ...input, id, title: both(input.title), notes: both(input.notes), status: "received", history: [event], attachments: [] },
-    ...all,
-  ]);
-  return id;
-}
-
-export function updateTransaction(id: string, input: TransactionInput) {
-  change(id, (t) => {
-    // The log opens with the date received, so a corrected date shows there too.
-    const history = t.history.map((event, i) => (i === 0 ? { ...event, date: input.receivedDate } : event));
-    if (t.employeeId !== input.employeeId) history.push({ ...statusEvent(t.status, input.employeeId), kind: "assign" });
-    return { ...t, ...input, title: retitle(t.title, input.title), notes: retitle(t.notes, input.notes), history };
-  });
-}
-
-export const setStatus = (id: string, status: Status) =>
-  change(id, (t) => ({ ...t, status, history: [...t.history, statusEvent(status, t.employeeId)] }));
-
-export const addAttachment = (id: string, attachment: Attachment) =>
-  change(id, (t) => ({ ...t, attachments: [...t.attachments, attachment] }));
-
-// A file left behind only wastes space, so a failed clean-up is not worth reporting.
-const discard = ({ id }: Attachment) => void removeFile(id).catch(() => {});
-
-export function deleteAttachment(id: string, attachment: Attachment) {
-  change(id, (t) => ({ ...t, attachments: t.attachments.filter((a) => a.id !== attachment.id) }));
-  discard(attachment);
-}
-
-export function deleteTransaction(id: string) {
-  const all = transactions.read();
-  transactions.write(all.filter((t) => t.id !== id));
-  all.find((t) => t.id === id)?.attachments.forEach(discard);
-}
-
-/* Courses and training providers */
-
-export function addCourse(input: CourseInput): string {
-  const all = courses.read();
-  const id = nextId("CR-", all, 100);
-  courses.write([{ ...input, id, title: both(input.title) }, ...all]);
-  return id;
-}
-
-export const updateCourse = (id: string, input: CourseInput) =>
-  courses.write(courses.read().map((c) => (c.id === id ? { ...c, ...input, title: retitle(c.title, input.title) } : c)));
-
-export const deleteCourse = (id: string) => courses.write(courses.read().filter((c) => c.id !== id));
-
-export function saveProvider(name: string, id?: string) {
-  const all = providers.read();
-  if (id) providers.write(all.map((p) => (p.id === id ? { ...p, name: retitle(p.name, name) } : p)));
-  else providers.write([...all, { id: nextId("TP-", all, 0), name: both(name) }]);
-}
-
-export const deleteProvider = (id: string) => providers.write(providers.read().filter((p) => p.id !== id));
-
-export function resetDemo() {
+async function load() {
+  const turn = ++latest;
   try {
-    OLD_KEYS.forEach((key) => localStorage.removeItem(key));
+    const response = await fetch("/api/data", { cache: "no-store" });
+    if (!response.ok) throw new Error(`Data request answered ${response.status}`);
+    const next = (await response.json()) as AppData;
+    // A newer request is on its way and will bring newer data.
+    if (turn !== latest) return;
+    data = next;
+    if (problem === "load") problem = null;
   } catch {
-    // Nothing to clear when storage is blocked.
+    if (turn !== latest) return;
+    problem = "load";
   }
-  void removeAllFiles().catch(() => {});
-  providers.reset();
-  courses.reset();
-  transactions.reset();
+  notify();
 }
+
+export function refresh() {
+  problem = null;
+  notify();
+  void load();
+}
+
+// Colleagues may have changed something while this tab was in the background.
+const onVisible = () => { if (document.visibilityState === "visible") void load(); };
+
+function subscribe(listener: () => void) {
+  if (listeners.size === 0) {
+    document.addEventListener("visibilitychange", onVisible);
+    void load();
+  }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) document.removeEventListener("visibilitychange", onVisible);
+  };
+}
+
+/** `null` until the data has arrived. */
+export const useTransactions = () => useSyncExternalStore(subscribe, () => data?.claims ?? null, () => null);
+export const useCourses = () => useSyncExternalStore(subscribe, () => data?.courses ?? null, () => null);
+export const useProviders = () => useSyncExternalStore(subscribe, () => data?.providers ?? null, () => null);
+export const useProblem = () => useSyncExternalStore(subscribe, () => problem, () => null);
+
+/** Runs a change and reads the data again. Answers with the item's id, or `null` when it was not saved. */
+async function save(change: Promise<string>) {
+  let id: string | null = null;
+  try {
+    id = await change;
+    problem = null;
+  } catch {
+    problem = "save";
+  }
+  await load();
+  return id;
+}
+
+export const addTransaction = (input: TransactionInput) => save(actions.createClaim(input));
+export const updateTransaction = (id: string, input: TransactionInput) => save(actions.editClaim(id, input));
+export const setStatus = (id: string, status: Status) => save(actions.moveClaim(id, status));
+export const deleteTransaction = (id: string) => save(actions.removeClaim(id));
+
+export function addAttachment(claimId: string, kind: DocumentKind, file: File) {
+  const form = new FormData();
+  form.set("file", file);
+  return save(actions.attachDocument(claimId, kind, form));
+}
+export const deleteAttachment = (id: string) => save(actions.removeDocument(id));
+
+export const addCourse = (input: CourseInput) => save(actions.createCourse(input));
+export const updateCourse = (id: string, input: CourseInput) => save(actions.editCourse(id, input));
+export const deleteCourse = (id: string) => save(actions.removeCourse(id));
+
+export const saveProvider = (name: string, id?: string) =>
+  save(id ? actions.renameProvider(id, name) : actions.createProvider(name));
+export const deleteProvider = (id: string) => save(actions.removeProvider(id));

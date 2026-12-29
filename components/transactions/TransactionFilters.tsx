@@ -3,7 +3,7 @@
 import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import { useI18n } from "@/lib/i18n";
-import { EMPLOYEES } from "@/lib/seed";
+import { EMPLOYEES } from "@/lib/employees";
 import { STATUSES } from "@/lib/types";
 
 export interface Filters {

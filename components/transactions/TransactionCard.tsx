@@ -17,14 +17,14 @@ interface Props {
 }
 
 export function TransactionCard({ transaction: tx, showStatus = true, children }: Props) {
-  const { t, lang, formatMoney } = useI18n();
+  const { t, formatMoney } = useI18n();
   return (
     <article className="tx-card">
       <div className="tx-top">
         <span className="sub"><bdi>{tx.id}</bdi></span>
         <DueBadge transaction={tx} />
       </div>
-      <Link href={`/transactions/${tx.id}`} className="row-link">{tx.title[lang]}</Link>
+      <Link href={`/transactions/${tx.id}`} className="row-link">{tx.title}</Link>
       <dl className="tx-facts">
         <div><dt>{t.field.employee}</dt><dd><EmployeeName id={tx.employeeId} /></dd></div>
         <div><dt>{t.field.receivedDate}</dt><dd><DateText iso={tx.receivedDate} /></dd></div>

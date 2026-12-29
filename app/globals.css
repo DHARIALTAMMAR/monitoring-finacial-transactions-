@@ -177,7 +177,6 @@ dt { color: var(--muted); font-size: .875rem; }
 .rows > li:first-child { border: 0; padding-block-start: 0; }
 .doc-files { display: grid; gap: 2px; justify-items: start; min-width: 0; }
 .doc-file { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 8px; overflow-wrap: anywhere; }
-.link-button { padding: 0; border: 0; background: none; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere; text-align: start; }
 .file-picker { position: relative; }
 .file-picker input:focus-visible + .button { outline: 3px solid #e09a1f; outline-offset: 2px; }
 .inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; width: 100%; }
@@ -200,6 +199,8 @@ dt { color: var(--muted); font-size: .875rem; }
 .stage-active .stage-dot { border-color: var(--blue); color: var(--blue); }
 .stage-held .stage-dot { border-color: #c98a16; background: var(--soon-soft); color: var(--soon-ink); }
 .stage.stage-done::before, .stage.stage-active::before, .stage.stage-held::before { background: var(--blue); }
+.sync-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-block-end: 16px; padding: 10px 16px; border-radius: 8px; background: var(--late-soft); color: var(--late-ink); }
+.button:disabled { opacity: .6; cursor: progress; }
 .hold-note { margin-block-end: 16px; color: var(--soon-ink); }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
 .notes { white-space: pre-wrap; }

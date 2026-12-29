@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { LanguageToggle } from "./LanguageToggle";
+import { SyncNotice } from "./SyncNotice";
 import { NavLinks } from "./NavLinks";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -22,7 +23,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <NavLinks />
         <p className="demo-note">{t.demoNote}</p>
       </div>
-      <main id="main">{children}</main>
+      <main id="main"><SyncNotice />{children}</main>
     </div>
   );
 }

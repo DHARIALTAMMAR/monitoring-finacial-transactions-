@@ -19,13 +19,13 @@ interface Props {
 }
 
 export function ReportFilters({ range, providers, onChange }: Props) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   return (
     <div className="filters filters-three">
       <Field label={t.field.provider}>
         {(c) => (
           <Select {...c} value={range.provider} onChange={(provider) => onChange({ provider })}
-            options={[["", t.course.allProviders], ...providers.map((p): [string, string] => [p.id, p.name[lang]])]} />
+            options={[["", t.course.allProviders], ...providers.map((p): [string, string] => [p.id, p.name])]} />
         )}
       </Field>
       <Field label={t.report.from} after={<DateHint iso={range.from} />}>

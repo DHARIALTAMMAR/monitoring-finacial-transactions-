@@ -8,15 +8,14 @@ import { StatTile } from "@/components/dashboard/StatTile";
 import { AlertList } from "@/components/transactions/AlertList";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { budgetOf } from "@/lib/budget";
 import { useI18n } from "@/lib/i18n";
-import { EMPLOYEES } from "@/lib/seed";
-import { resetDemo, useCourses, useTransactions } from "@/lib/store";
+import { EMPLOYEES } from "@/lib/employees";
+import { useCourses, useTransactions } from "@/lib/store";
 import { byDueDate, isDueSoon, isOpen, isOverdue, lacksDocuments } from "@/lib/transactions";
 import { STATUSES } from "@/lib/types";
 
@@ -65,7 +64,6 @@ export function HomeScreen() {
         </Card>
       </div>
       <Link href="/team">{t.team.title}: {t.team.intro}</Link>
-      <ConfirmButton label={t.home.reset} question={t.home.resetAsk} onConfirm={resetDemo} />
     </>
   );
 }

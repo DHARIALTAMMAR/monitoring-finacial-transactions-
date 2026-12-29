@@ -11,7 +11,7 @@ import { MissingDocuments } from "./MissingDocuments";
 import { StatusBadge } from "./StatusBadge";
 
 export function TransactionTable({ transactions }: { transactions: Transaction[] }) {
-  const { t, lang, formatMoney } = useI18n();
+  const { t, formatMoney } = useI18n();
   return (
     <table className="table">
       <thead>
@@ -28,7 +28,7 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
         {transactions.map((tx) => (
           <tr key={tx.id}>
             <td>
-              <Link href={`/transactions/${tx.id}`} className="row-link">{tx.title[lang]}</Link>
+              <Link href={`/transactions/${tx.id}`} className="row-link">{tx.title}</Link>
               <span className="sub"><bdi>{tx.id}</bdi> · <CourseName id={tx.courseId} /></span>
               <MissingDocuments transaction={tx} />
             </td>

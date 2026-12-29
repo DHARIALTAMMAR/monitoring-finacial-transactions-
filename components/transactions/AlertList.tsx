@@ -10,13 +10,13 @@ import { MissingDocuments } from "./MissingDocuments";
 import { StatusBadge } from "./StatusBadge";
 
 export function AlertList({ transactions }: { transactions: Transaction[] }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   return (
     <ul className="alert-list">
       {transactions.map((tx) => (
         <li key={tx.id}>
           <div className="alert-main">
-            <Link href={`/transactions/${tx.id}`} className="row-link">{tx.title[lang]}</Link>
+            <Link href={`/transactions/${tx.id}`} className="row-link">{tx.title}</Link>
             <span className="sub"><bdi>{tx.id}</bdi> · <EmployeeName id={tx.employeeId} /></span>
             <MissingDocuments transaction={tx} />
           </div>

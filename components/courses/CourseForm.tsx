@@ -27,10 +27,10 @@ function validate(v: Values, t: Dictionary) {
 }
 
 export function CourseForm({ course, providers }: { course?: Course; providers: Provider[] }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const router = useRouter();
-  const { values, errors, set, onSubmit } = useForm<Values>(() => ({
-    title: course?.title[lang] ?? "",
+  const { values, errors, busy, set, onSubmit } = useForm<Values>(() => ({
+    title: course?.title ?? "",
     providerId: course?.providerId ?? "",
     startDate: course?.startDate ?? today(),
     endDate: course?.endDate ?? today(),
@@ -39,13 +39,13 @@ export function CourseForm({ course, providers }: { course?: Course; providers: 
     approved: course ? String(course.approved) : "",
   }), (v) => validate(v, t));
 
-  function save() {
+  async function save() {
     const input = {
       title: values.title.trim(), providerId: values.providerId, startDate: values.startDate, endDate: values.endDate,
       trainees: Number(values.trainees), cost: Number(values.cost), approved: Number(values.approved),
     };
-    if (course) updateCourse(course.id, input);
-    router.push(`/courses/${course ? course.id : addCourse(input)}`);
+    const id = await (course ? updateCourse(course.id, input) : addCourse(input));
+    if (id) router.push(`/courses/${id}`);
   }
 
   const number = (key: "trainees" | "cost" | "approved", label: string, step: string) => (
@@ -67,7 +67,7 @@ export function CourseForm({ course, providers }: { course?: Course; providers: 
       <Field label={t.field.provider} error={errors.providerId}>
         {(c) => (
           <Select {...c} value={values.providerId} onChange={set("providerId")}
-            options={[["", t.form.choose], ...providers.map((p): [string, string] => [p.id, p.name[lang]])]} />
+            options={[["", t.form.choose], ...providers.map((p): [string, string] => [p.id, p.name])]} />
         )}
       </Field>
       {number("trainees", t.course.trainees, "1")}
@@ -76,7 +76,7 @@ export function CourseForm({ course, providers }: { course?: Course; providers: 
       {number("cost", t.course.cost, "0.001")}
       {number("approved", t.course.approved, "0.001")}
       <div className="actions field-wide">
-        <Button type="submit" variant="primary">{course ? t.form.saveEdit : t.course.save}</Button>
+        <Button type="submit" variant="primary" disabled={busy}>{course ? t.form.saveEdit : t.course.save}</Button>
         <ButtonLink href={course ? `/courses/${course.id}` : "/courses"}>{t.form.cancel}</ButtonLink>
       </div>
     </form>

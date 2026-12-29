@@ -60,7 +60,7 @@ export function ReportsScreen() {
             <Card title={t.report.byProvider}>
               <BarList bars={providers.map((p) => {
                 const spent = budgetOf(courses.filter((c) => c.providerId === p.id), claims).spent;
-                return { key: p.id, label: p.name[lang], value: spent, text: formatMoney(spent) };
+                return { key: p.id, label: p.name, value: spent, text: formatMoney(spent) };
               })} />
             </Card>
             <Card title={t.report.byType}>
@@ -75,7 +75,7 @@ export function ReportsScreen() {
               columns={[{ label: t.course.name }, { label: t.field.provider }, { label: t.course.start }, { label: t.course.trainees, number: true }, ...amountColumns]}
               rows={courses.map((c) => ({
                 key: c.id,
-                cells: [c.title[lang], <ProviderName key="p" id={c.providerId} />, <DateText key="d" iso={c.startDate} />, c.trainees, ...amounts(budgetOf([c], claims))],
+                cells: [c.title, <ProviderName key="p" id={c.providerId} />, <DateText key="d" iso={c.startDate} />, c.trainees, ...amounts(budgetOf([c], claims))],
               }))}
               total={[t.report.total, "", "", courses.reduce((n, c) => n + c.trainees, 0), ...amounts(total)]} />
           </Card>
@@ -84,7 +84,7 @@ export function ReportsScreen() {
               columns={[{ label: t.field.id }, { label: t.field.title }, { label: t.field.course }, { label: t.field.status }, { label: t.field.employee }, { label: t.field.receivedDate }, { label: t.field.amount, number: true }]}
               rows={claims.map((tx) => ({
                 key: tx.id,
-                cells: [<bdi key="id">{tx.id}</bdi>, tx.title[lang], <CourseName key="c" id={tx.courseId} />, t.status[tx.status], <EmployeeName key="e" id={tx.employeeId} />, <DateText key="d" iso={tx.receivedDate} />, formatMoney(tx.amount)],
+                cells: [<bdi key="id">{tx.id}</bdi>, tx.title, <CourseName key="c" id={tx.courseId} />, t.status[tx.status], <EmployeeName key="e" id={tx.employeeId} />, <DateText key="d" iso={tx.receivedDate} />, formatMoney(tx.amount)],
               }))}
               total={[t.report.total, "", "", "", "", "", formatMoney(sumAmounts(claims))]} />
           </Card>

@@ -12,6 +12,7 @@ const ar = {
   skip: "انتقل إلى المحتوى",
   mainNav: "القائمة الرئيسية",
   loading: "جارٍ التحميل",
+  sync: { load: "تعذّر الاتصال بقاعدة البيانات.", save: "لم يُحفظ التغيير. تحقق من الاتصال وحاول مرة أخرى.", retry: "تحديث البيانات" },
   nav: { home: "الرئيسية", courses: "الدورات", transactions: "المطالبات", workflow: "سير العمل", alerts: "التنبيهات", reports: "التقارير", team: "الموظفون" },
   status: {
     received: "مستلمة", review: "قيد التدقيق", hold: "مستندات ناقصة",
@@ -42,7 +43,7 @@ const ar = {
     open: "مطالبات مفتوحة", overdue: "متأخرة", soon: "تستحق خلال 3 أيام",
     lateTitle: "مطالبات متأخرة تحتاج إلى إجراء", noLate: "لا توجد مطالبات متأخرة.",
     seeAll: "عرض كل التنبيهات", byStatus: "المطالبات حسب الحالة", byEmployee: "المطالبات المفتوحة لكل موظف",
-    onTime: "في الموعد", reset: "استعادة البيانات التجريبية", resetAsk: "سيُحذف كل ما أدخلته. متابعة؟",
+    onTime: "في الموعد",
   },
   prayer: {
     title: "أوقات الصلاة في مدينة الكويت",
@@ -76,9 +77,9 @@ const ar = {
   },
   docs: {
     title: "المستندات والفواتير", missing: "ينقصها", none: "لم يُرفق بعد", attach: "إرفاق ملف", open: "فتح", remove: "حذف",
-    demo: "مستند تجريبي", rules: "ملفات PDF أو صور JPG وPNG، بحد أقصى 10 ميغابايت. تُحفظ في هذا المتصفح فقط.",
+    demo: "مستند تجريبي", rules: "ملفات PDF أو صور JPG وPNG، بحد أقصى 10 ميغابايت.",
     badType: "نوع الملف غير مقبول. اختر PDF أو JPG أو PNG.", tooBig: "حجم الملف أكبر من 10 ميغابايت.",
-    failed: "تعذّر حفظ الملف في هذا المتصفح.", lost: "الملف غير موجود في هذا المتصفح.",
+    failed: "تعذّر حفظ الملف. حاول مرة أخرى.", saving: "جارٍ الرفع…",
     kind: { invoice: "الفاتورة", approval: "كتاب الاعتماد", attendance: "كشف الحضور" } as Record<DocumentKind, string>,
   },
   budget: {
@@ -129,6 +130,7 @@ const en: Dictionary = {
   skip: "Skip to content",
   mainNav: "Main menu",
   loading: "Loading",
+  sync: { load: "Could not reach the database.", save: "The change was not saved. Check the connection and try again.", retry: "Refresh data" },
   nav: { home: "Home", courses: "Courses", transactions: "Claims", workflow: "Workflow", alerts: "Alerts", reports: "Reports", team: "Team" },
   status: {
     received: "Received", review: "In audit", hold: "Documents missing",
@@ -159,7 +161,7 @@ const en: Dictionary = {
     open: "Open claims", overdue: "Overdue", soon: "Due within 3 days",
     lateTitle: "Overdue claims that need action", noLate: "Nothing is overdue.",
     seeAll: "See all alerts", byStatus: "Claims by status", byEmployee: "Open claims per employee",
-    onTime: "On time", reset: "Restore demo data", resetAsk: "This removes everything you entered. Continue?",
+    onTime: "On time",
   },
   prayer: {
     title: "Prayer times in Kuwait City",
@@ -193,9 +195,9 @@ const en: Dictionary = {
   },
   docs: {
     title: "Documents and invoices", missing: "Missing", none: "Not attached yet", attach: "Attach file", open: "Open", remove: "Remove",
-    demo: "Demo document", rules: "PDF, JPG or PNG files up to 10 MB. They are kept in this browser only.",
+    demo: "Demo document", rules: "PDF, JPG or PNG files up to 10 MB.",
     badType: "This file type is not accepted. Choose a PDF, JPG or PNG.", tooBig: "The file is larger than 10 MB.",
-    failed: "The file could not be saved in this browser.", lost: "The file is not in this browser.",
+    failed: "The file could not be saved. Try again.", saving: "Uploading…",
     kind: { invoice: "Invoice", approval: "Approval letter", attendance: "Attendance sheet" },
   },
   budget: {

@@ -21,7 +21,7 @@ import { deleteCourse, useCourses, useTransactions } from "@/lib/store";
 import { byDueDate } from "@/lib/transactions";
 
 export function CourseDetailScreen({ id }: { id: string }) {
-  const { t, lang, formatMoney } = useI18n();
+  const { t, formatMoney } = useI18n();
   const router = useRouter();
   const courses = useCourses();
   const all = useTransactions();
@@ -38,7 +38,7 @@ export function CourseDetailScreen({ id }: { id: string }) {
   return (
     <>
       <BackLink href="/courses">{t.course.back}</BackLink>
-      <PageHeader title={course.title[lang]}>
+      <PageHeader title={course.title}>
         <ButtonLink href={`/courses/${id}/edit`}>{t.detail.edit}</ButtonLink>
         {claims.length === 0 && <ConfirmButton label={t.detail.remove} question={t.course.removeAsk} onConfirm={remove} />}
       </PageHeader>

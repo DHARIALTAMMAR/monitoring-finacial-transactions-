@@ -28,12 +28,12 @@ export interface Attachment {
 
 export interface Provider {
   id: string;
-  name: Localized;
+  name: string;
 }
 
 export interface Course {
   id: string;
-  title: Localized;
+  title: string;
   providerId: string;
   startDate: string;
   endDate: string;
@@ -42,7 +42,7 @@ export interface Course {
   approved: number;
 }
 
-export type CourseInput = Omit<Course, "id" | "title"> & { title: string };
+export type CourseInput = Omit<Course, "id">;
 
 export interface Employee {
   id: string;
@@ -60,8 +60,8 @@ export interface HistoryEvent {
 /** Dates are local calendar days written as YYYY-MM-DD. */
 export interface Transaction {
   id: string;
-  title: Localized;
-  notes: Localized;
+  title: string;
+  notes: string;
   type: TransactionType;
   department: Department;
   amount: number;
@@ -75,15 +75,11 @@ export interface Transaction {
   history: HistoryEvent[];
 }
 
-export interface TransactionInput {
-  title: string;
-  notes: string;
-  type: TransactionType;
-  department: Department;
-  amount: number;
-  receivedDate: string;
-  dueDate: string;
-  priority: Priority;
-  employeeId: string;
-  courseId: string;
+export type TransactionInput = Omit<Transaction, "id" | "status" | "attachments" | "history">;
+
+/** Everything the screens work with. */
+export interface AppData {
+  providers: Provider[];
+  courses: Course[];
+  claims: Transaction[];
 }

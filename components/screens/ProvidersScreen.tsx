@@ -12,7 +12,7 @@ import { useI18n } from "@/lib/i18n";
 import { deleteProvider, useCourses, useProviders } from "@/lib/store";
 
 export function ProvidersScreen() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const providers = useProviders();
   const courses = useCourses();
   const [editing, setEditing] = useState("");
@@ -35,7 +35,7 @@ export function ProvidersScreen() {
             }
             return (
               <li key={provider.id}>
-                <div><strong>{provider.name[lang]}</strong><span className="sub">{t.provider.courses}: {used}</span></div>
+                <div><strong>{provider.name}</strong><span className="sub">{t.provider.courses}: {used}</span></div>
                 <div className="actions">
                   <Button onClick={() => setEditing(provider.id)}>{t.provider.edit}</Button>
                   {used === 0 && <ConfirmButton label={t.detail.remove} question={t.provider.removeAsk} onConfirm={() => deleteProvider(provider.id)} />}

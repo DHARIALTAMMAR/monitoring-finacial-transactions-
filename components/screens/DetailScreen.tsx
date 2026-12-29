@@ -25,7 +25,7 @@ import { deleteTransaction, useTransactions } from "@/lib/store";
 import { isOpen } from "@/lib/transactions";
 
 export function DetailScreen({ id }: { id: string }) {
-  const { t, lang, formatMoney } = useI18n();
+  const { t, formatMoney } = useI18n();
   const router = useRouter();
   const all = useTransactions();
   if (!all) return <Loading />;
@@ -52,7 +52,7 @@ export function DetailScreen({ id }: { id: string }) {
   return (
     <>
       <BackLink href="/transactions">{t.detail.back}</BackLink>
-      <PageHeader title={tx.title[lang]}>
+      <PageHeader title={tx.title}>
         <ButtonLink href={`/transactions/${id}/edit`}>{t.detail.edit}</ButtonLink>
         <ConfirmButton label={t.detail.remove} question={t.detail.removeAsk} onConfirm={remove} />
       </PageHeader>
@@ -66,7 +66,7 @@ export function DetailScreen({ id }: { id: string }) {
       <div className="two-up">
         <Card title={t.detail.info}>
           <Facts items={facts}>
-            <div className="field-wide"><dt>{t.field.notes}</dt><dd className="notes" dir="auto">{tx.notes[lang] || t.detail.noNotes}</dd></div>
+            <div className="field-wide"><dt>{t.field.notes}</dt><dd className="notes" dir="auto">{tx.notes || t.detail.noNotes}</dd></div>
           </Facts>
         </Card>
         <Card title={t.detail.history}><HistoryList history={tx.history} /></Card>

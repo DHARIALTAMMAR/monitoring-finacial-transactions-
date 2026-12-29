@@ -1,9 +1,9 @@
 import type { Dictionary } from "./dictionary";
 import { budgetOf, sumAmounts, type Budget } from "./budget";
 import { today } from "./dates";
-import { showBlob } from "./files";
+import { saveBlob } from "./files";
 import { findHijri } from "./hijri";
-import { EMPLOYEES } from "./seed";
+import { EMPLOYEES } from "./employees";
 import { missingDocuments } from "./transactions";
 import type { Course, Lang, Provider, Transaction } from "./types";
 
@@ -37,7 +37,7 @@ export async function exportExcel({ t, lang, courses, providers, claims, hijriTe
     const found = await findHijri(iso);
     return text(found ? hijriText(found.day, found.month[lang], found.year) : hijriBackup(iso));
   }
-  const providerName = (id?: string) => text(providers.find((p) => p.id === id)?.name[lang] ?? "—");
+  const providerName = (id?: string) => text(providers.find((p) => p.id === id)?.name ?? "—");
   const amounts = (b: Budget) => [money(b.approved), money(b.spent), money(b.pending), money(b.remaining)];
   const amountLabels = [t.budget.approved, t.budget.spent, t.budget.pending, t.budget.remaining];
   const total = budgetOf(courses, claims);
@@ -57,11 +57,11 @@ export async function exportExcel({ t, lang, courses, providers, claims, hijriTe
     ...providers
       .map((p) => ({ p, own: courses.filter((c) => c.providerId === p.id) }))
       .filter(({ own }) => own.length > 0)
-      .map(({ p, own }) => [text(p.name[lang]), ...amounts(budgetOf(own, claims))]),
+      .map(({ p, own }) => [text(p.name), ...amounts(budgetOf(own, claims))]),
   ];
 
   const courseRows = await Promise.all(courses.map(async (c) => [
-    text(c.id), text(c.title[lang]), providerName(c.providerId),
+    text(c.id), text(c.title), providerName(c.providerId),
     await hijri(c.startDate), date(c.startDate), date(c.endDate),
     count(c.trainees), money(c.cost), ...amounts(budgetOf([c], claims)),
   ]));
@@ -69,7 +69,7 @@ export async function exportExcel({ t, lang, courses, providers, claims, hijriTe
   const claimRows = await Promise.all(claims.map(async (tx) => {
     const course = courses.find((c) => c.id === tx.courseId);
     return [
-      text(tx.id), text(tx.title[lang]), text(course?.title[lang] ?? "—"), providerName(course?.providerId), text(t.type[tx.type]),
+      text(tx.id), text(tx.title), text(course?.title ?? "—"), providerName(course?.providerId), text(t.type[tx.type]),
       money(tx.amount), text(t.status[tx.status]), text(EMPLOYEES.find((e) => e.id === tx.employeeId)?.name[lang] ?? "—"),
       await hijri(tx.receivedDate), date(tx.receivedDate), await hijri(tx.dueDate), date(tx.dueDate),
       text(missingDocuments(tx).map((kind) => t.docs.kind[kind]).join(lang === "ar" ? "، " : ", ")),
@@ -99,5 +99,5 @@ export async function exportExcel({ t, lang, courses, providers, claims, hijriTe
       ],
     },
   ]).toBlob();
-  showBlob(blob, `${t.report.fileName}-${today()}.xlsx`);
+  saveBlob(blob, `${t.report.fileName}-${today()}.xlsx`);
 }
