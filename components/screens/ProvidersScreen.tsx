@@ -9,10 +9,11 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n";
-import { deleteProvider, useCourses, useProviders } from "@/lib/store";
+import { deleteProvider, useCourses, useIsHead, useProviders } from "@/lib/store";
 
 export function ProvidersScreen() {
   const { t } = useI18n();
+  const isHead = useIsHead();
   const providers = useProviders();
   const courses = useCourses();
   const [editing, setEditing] = useState("");
@@ -38,13 +39,13 @@ export function ProvidersScreen() {
                 <div><strong>{provider.name}</strong><span className="sub">{t.provider.courses}: {used}</span></div>
                 <div className="actions">
                   <Button onClick={() => setEditing(provider.id)}>{t.provider.edit}</Button>
-                  {used === 0 && <ConfirmButton label={t.detail.remove} question={t.provider.removeAsk} onConfirm={() => deleteProvider(provider.id)} />}
+                  {isHead && used === 0 && <ConfirmButton label={t.detail.remove} question={t.provider.removeAsk} onConfirm={() => deleteProvider(provider.id)} />}
                 </div>
               </li>
             );
           })}
         </ul>
-        <p className="sub">{t.provider.inUse}</p>
+        {isHead && <p className="sub">{t.provider.inUse}</p>}
       </Card>
     </>
   );

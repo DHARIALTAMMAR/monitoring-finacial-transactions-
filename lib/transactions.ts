@@ -15,6 +15,9 @@ export const NEXT_STATUS: Record<Status, Status | null> = {
 
 export const isOpen = (t: Transaction) => t.status !== "completed";
 
+/** Past the head of department: only the head may change its amount, delete it or reopen it. */
+export const isApproved = (t: Transaction) => t.status === "payment" || t.status === "completed";
+
 /** Negative when the due date has passed. */
 export const daysLeft = (t: Transaction) => daysBetween(today(), t.dueDate);
 

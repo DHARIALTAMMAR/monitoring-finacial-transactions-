@@ -17,12 +17,13 @@ import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { budgetOf } from "@/lib/budget";
 import { useI18n } from "@/lib/i18n";
-import { deleteCourse, useCourses, useTransactions } from "@/lib/store";
+import { deleteCourse, useCourses, useIsHead, useTransactions } from "@/lib/store";
 import { byDueDate } from "@/lib/transactions";
 
 export function CourseDetailScreen({ id }: { id: string }) {
   const { t, formatMoney } = useI18n();
   const router = useRouter();
+  const isHead = useIsHead();
   const courses = useCourses();
   const all = useTransactions();
   if (!courses || !all) return <Loading />;
@@ -40,7 +41,7 @@ export function CourseDetailScreen({ id }: { id: string }) {
       <BackLink href="/courses">{t.course.back}</BackLink>
       <PageHeader title={course.title}>
         <ButtonLink href={`/courses/${id}/edit`}>{t.detail.edit}</ButtonLink>
-        {claims.length === 0 && <ConfirmButton label={t.detail.remove} question={t.course.removeAsk} onConfirm={remove} />}
+        {isHead && claims.length === 0 && <ConfirmButton label={t.detail.remove} question={t.course.removeAsk} onConfirm={remove} />}
       </PageHeader>
       <div className="two-up">
         <Card title={t.budget.title}><BudgetFigures budget={budgetOf([course], claims)} /></Card>
@@ -59,7 +60,7 @@ export function CourseDetailScreen({ id }: { id: string }) {
         <ButtonLink href={`/transactions/new?course=${id}`} variant="primary"><Icon name="plus" />{t.course.addClaim}</ButtonLink>
       </PageHeader>
       {claims.length ? <TransactionList transactions={claims} /> : <EmptyState title={t.course.noClaims} />}
-      {claims.length > 0 && <p className="sub">{t.course.inUse}</p>}
+      {isHead && claims.length > 0 && <p className="sub">{t.course.inUse}</p>}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import type { AuthAnswer } from "./auth";
 import type { Prayer } from "./prayer";
-import type { Department, DocumentKind, Lang, Priority, Status, TransactionType } from "./types";
+import type { Department, DocumentKind, Lang, Priority, Role, StaffDepartment, Status, TransactionType } from "./types";
 
 export const LANG_COOKIE = "lang";
 export const toLang = (value?: string): Lang => (value === "en" ? "en" : "ar");
@@ -15,7 +15,7 @@ const ar = {
   loading: "جارٍ التحميل",
   auth: {
     title: "تسجيل الدخول", newTitle: "إنشاء حساب", email: "البريد الإلكتروني", password: "كلمة المرور", passwordHint: "8 أحرف على الأقل",
-    signIn: "دخول", signUp: "إنشاء الحساب", signOut: "خروج", busy: "لحظة…", noAccount: "ليس لديك حساب؟", haveAccount: "لديك حساب؟",
+    signIn: "دخول", signUp: "إنشاء الحساب", signOut: "تسجيل الخروج", busy: "لحظة…", noAccount: "ليس لديك حساب؟", haveAccount: "لديك حساب؟",
     answer: {
       bad: "البريد الإلكتروني أو كلمة المرور غير صحيحة.", many: "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
       down: "لم ينجح الطلب. حاول مرة أخرى.", short: "كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل.",
@@ -24,7 +24,7 @@ const ar = {
     } as Record<AuthAnswer, string>,
   },
   sync: { load: "تعذّر الاتصال بقاعدة البيانات.", save: "لم يُحفظ التغيير. تحقق من الاتصال وحاول مرة أخرى.", retry: "تحديث البيانات" },
-  nav: { home: "الرئيسية", courses: "الدورات", transactions: "المطالبات", workflow: "سير العمل", alerts: "التنبيهات", reports: "التقارير", team: "الموظفون" },
+  nav: { home: "الرئيسية", courses: "الدورات", transactions: "المطالبات", workflow: "سير العمل", alerts: "التنبيهات", reports: "التقارير", team: "الموظفون", accounts: "الحسابات" },
   status: {
     received: "مستلمة", review: "قيد التدقيق", hold: "مستندات ناقصة",
     approval: "بانتظار الاعتماد", payment: "قيد الصرف", completed: "تم الصرف",
@@ -37,6 +37,23 @@ const ar = {
     maintenance: "الصيانة", it: "تقنية المعلومات", hr: "الموارد البشرية",
     stores: "المخازن", services: "الخدمات العامة", training: "التدريب",
   } as Record<Department, string>,
+  staffDept: {
+    finance: "التنسيق المالي", maintenance: "الصيانة", it: "تقنية المعلومات", hr: "الموارد البشرية",
+    stores: "المخازن", services: "الخدمات العامة", training: "التدريب",
+  } as Record<StaffDepartment, string>,
+  profile: {
+    title: "ملفي", info: "بياناتي", name: "الاسم", department: "القسم", birthDate: "تاريخ الميلاد", phone: "رقم الهاتف",
+    madeUp: "نسخة تجريبية: اكتب بيانات وهمية، لا اسمك أو رقمك الحقيقي.", completeTitle: "أكمل بياناتك", save: "حفظ البيانات",
+    badBirth: "أدخل تاريخ ميلاد صحيحًا", badPhone: "أدخل رقمًا من 8 إلى 15 خانة",
+    remove: "حذف الحساب", removeAsk: "حذف حسابك وبياناتك نهائيًا؟ لا يمكن التراجع.",
+  },
+  role: { pending: "بانتظار الموافقة", employee: "موظف", head: "رئيس القسم" } as Record<Role, string>,
+  accounts: {
+    title: "الحسابات", intro: "وافق على الحسابات الجديدة وحدد دور كل شخص.", role: "الدور", approve: "الموافقة كموظف", stopped: "موقوف",
+    waitingList: "بانتظار الموافقة", noneWaiting: "لا توجد حسابات جديدة", active: "الحسابات الفعّالة",
+    lastHead: "هذا آخر رئيس قسم، فلا يمكن حذفه أو تغيير دوره", headOnly: "هذه الصفحة لرئيس القسم فقط",
+    waitingTitle: "حسابك جديد", waiting: "حسابك بانتظار موافقة رئيس القسم", waitingHint: "ستظهر لك الدورات والمطالبات بعد الموافقة.",
+  },
   priority: { normal: "عادية", high: "مهمة", urgent: "عاجلة" } as Record<Priority, string>,
   field: {
     id: "رقم المطالبة", title: "عنوان المطالبة", type: "نوع المطالبة", department: "الجهة الطالبة",
@@ -77,7 +94,7 @@ const ar = {
     save: "حفظ المطالبة", saveEdit: "حفظ التعديلات", cancel: "إلغاء",
     choose: "اختر", required: "هذا الحقل مطلوب", badAmount: "أدخل مبلغًا أكبر من صفر",
     badDue: "يجب ألا يسبق تاريخ الاستحقاق تاريخ الاستلام", future: "لا يمكن أن يكون تاريخ الاستلام في المستقبل",
-    civilId: "احذف الرقم المكوّن من 12 رقمًا، فقد يكون رقمًا مدنيًا", optional: "اختياري",
+    civilId: "احذف الرقم المكوّن من 12 رقمًا، فقد يكون رقمًا مدنيًا", optional: "اختياري", approvedAmount: "معتمد، لا يغيّره إلا رئيس القسم",
   },
   detail: {
     back: "العودة إلى المطالبات", edit: "تعديل", remove: "حذف", removeAsk: "حذف هذه المطالبة نهائيًا؟",
@@ -120,7 +137,7 @@ const ar = {
     count: "العدد", empty: "لا توجد دورات ضمن هذه التصفية.", hijri: "هجري", unlinked: "بدون دورة",
   },
   action: {
-    moveTo: (s: string) => `نقل إلى: ${s}`, hold: "طلب مستندات", reopen: "إعادة فتح المطالبة",
+    moveTo: (s: string) => `نقل إلى: ${s}`, approve: "اعتماد المطالبة", headApproves: "بانتظار اعتماد رئيس القسم", hold: "طلب مستندات", reopen: "إعادة فتح المطالبة",
   },
   workflow: { title: "سير العمل", intro: "انقل كل مطالبة إلى مرحلتها التالية.", empty: "لا توجد مطالبات في هذه المرحلة", more: "عرض الكل" },
   alerts: {
@@ -143,7 +160,7 @@ const en: Dictionary = {
   loading: "Loading",
   auth: {
     title: "Sign in", newTitle: "Create account", email: "Email", password: "Password", passwordHint: "at least 8 characters",
-    signIn: "Sign in", signUp: "Create account", signOut: "Sign out", busy: "One moment…", noAccount: "No account yet?", haveAccount: "Already have an account?",
+    signIn: "Sign in", signUp: "Create account", signOut: "Log out", busy: "One moment…", noAccount: "No account yet?", haveAccount: "Already have an account?",
     answer: {
       bad: "The email or password is not correct.", many: "Too many tries. Wait a little, then try again.",
       down: "That did not work. Try again.", short: "The password is too weak. Use at least 8 characters.",
@@ -152,7 +169,7 @@ const en: Dictionary = {
     },
   },
   sync: { load: "Could not reach the database.", save: "The change was not saved. Check the connection and try again.", retry: "Refresh data" },
-  nav: { home: "Home", courses: "Courses", transactions: "Claims", workflow: "Workflow", alerts: "Alerts", reports: "Reports", team: "Team" },
+  nav: { home: "Home", courses: "Courses", transactions: "Claims", workflow: "Workflow", alerts: "Alerts", reports: "Reports", team: "Team", accounts: "Accounts" },
   status: {
     received: "Received", review: "In audit", hold: "Documents missing",
     approval: "Awaiting approval", payment: "In payment", completed: "Paid",
@@ -164,6 +181,23 @@ const en: Dictionary = {
   dept: {
     maintenance: "Maintenance", it: "Information technology", hr: "Human resources",
     stores: "Stores", services: "General services", training: "Training",
+  },
+  staffDept: {
+    finance: "Financial Coordination", maintenance: "Maintenance", it: "Information technology", hr: "Human resources",
+    stores: "Stores", services: "General services", training: "Training",
+  },
+  profile: {
+    title: "My profile", info: "My details", name: "Name", department: "Department", birthDate: "Date of birth", phone: "Phone number",
+    madeUp: "Demo version: enter made-up details, not your real name or number.", completeTitle: "Complete your details", save: "Save details",
+    badBirth: "Enter a correct date of birth", badPhone: "Enter a number of 8 to 15 digits",
+    remove: "Delete account", removeAsk: "Delete your account and details for good? This cannot be undone.",
+  },
+  role: { pending: "Waiting for approval", employee: "Employee", head: "Head of department" },
+  accounts: {
+    title: "Accounts", intro: "Approve new accounts and choose each person's role.", role: "Role", approve: "Approve as employee", stopped: "Stopped",
+    waitingList: "Waiting for approval", noneWaiting: "No new accounts", active: "Active accounts",
+    lastHead: "This is the last head of department, so it cannot be deleted or given another role", headOnly: "This page is only for the head of department",
+    waitingTitle: "Your account is new", waiting: "Your account is waiting for the head of department", waitingHint: "Courses and claims appear here once it is approved.",
   },
   priority: { normal: "Normal", high: "High", urgent: "Urgent" },
   field: {
@@ -205,7 +239,7 @@ const en: Dictionary = {
     save: "Save claim", saveEdit: "Save changes", cancel: "Cancel",
     choose: "Choose", required: "This field is required", badAmount: "Enter an amount above zero",
     badDue: "The due date cannot be before the date received", future: "The date received cannot be in the future",
-    civilId: "Remove the 12-digit number. It could be a civil ID", optional: "optional",
+    civilId: "Remove the 12-digit number. It could be a civil ID", optional: "optional", approvedAmount: "approved, only the head of department can change it",
   },
   detail: {
     back: "Back to claims", edit: "Edit", remove: "Delete", removeAsk: "Delete this claim for good?",
@@ -247,7 +281,7 @@ const en: Dictionary = {
     courses: "Course details", claims: "Claim details", total: "Total", date: "Report date", fileName: "courses-and-claims-report",
     count: "Count", empty: "No courses match these filters.", hijri: "Hijri", unlinked: "No course",
   },
-  action: { moveTo: (s) => `Move to: ${s}`, hold: "Request documents", reopen: "Reopen claim" },
+  action: { moveTo: (s) => `Move to: ${s}`, approve: "Approve claim", headApproves: "Waiting for the head of department to approve", hold: "Request documents", reopen: "Reopen claim" },
   workflow: { title: "Workflow", intro: "Move each claim on to its next stage.", empty: "Nothing at this stage", more: "See all" },
   alerts: {
     title: "Alerts", intro: "Claims that are overdue, missing documents, or due soon.",

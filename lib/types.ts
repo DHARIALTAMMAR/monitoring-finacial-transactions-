@@ -11,6 +11,10 @@ export type TransactionType = (typeof TYPES)[number];
 export const DEPARTMENTS = ["maintenance", "it", "hr", "stores", "services", "training"] as const;
 export type Department = (typeof DEPARTMENTS)[number];
 
+/** The coordination team's own department joins the ones that send claims. */
+export const STAFF_DEPARTMENTS = ["finance", ...DEPARTMENTS] as const;
+export type StaffDepartment = (typeof STAFF_DEPARTMENTS)[number];
+
 export const PRIORITIES = ["normal", "high", "urgent"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
@@ -77,9 +81,39 @@ export interface Transaction {
 
 export type TransactionInput = Omit<Transaction, "id" | "status" | "attachments" | "history">;
 
+export interface ProfileInput {
+  name: string;
+  department: StaffDepartment;
+  birthDate: string;
+  phone: string;
+}
+
+/** 'pending' waits for the head of department and sees no data. */
+export const ROLES = ["pending", "employee", "head"] as const;
+export type Role = (typeof ROLES)[number];
+
+/** Someone with an account, as the head of department sees them. */
+export interface Account {
+  id: string;
+  name: string;
+  department: StaffDepartment;
+  role: Role;
+  email: string;
+}
+
+/** The signed-in person. */
+export interface Profile extends ProfileInput {
+  email: string;
+  role: Role;
+}
+
 /** Everything the screens work with. */
 export interface AppData {
   providers: Provider[];
   courses: Course[];
   claims: Transaction[];
+  /** `null` for an account that has not given its details yet. */
+  profile: Profile | null;
+  /** Empty for everyone but the head of department. */
+  accounts: Account[];
 }

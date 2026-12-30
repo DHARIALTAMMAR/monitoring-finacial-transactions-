@@ -1,6 +1,7 @@
 "use client";
 
-import { AuthForm } from "@/components/auth/AuthForm";
+import { SignInForm } from "@/components/auth/SignInForm";
+import { SignUpForm } from "@/components/auth/SignUpForm";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { useI18n } from "@/lib/i18n";
 
@@ -16,7 +17,7 @@ export function AuthScreen({ isNew }: { isNew?: boolean }) {
         </div>
         <LanguageToggle />
       </div>
-      <AuthForm isNew={isNew} />
+      {isNew ? <SignUpForm /> : <SignInForm />}
     </main>
   );
 }

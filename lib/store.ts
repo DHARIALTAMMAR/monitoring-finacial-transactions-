@@ -2,7 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 import * as actions from "./actions";
-import type { AppData, CourseInput, DocumentKind, Status, TransactionInput } from "./types";
+import { saveProfile } from "./auth";
+import type { ProfileValues } from "./profile";
+import type { AppData, CourseInput, DocumentKind, Role, Status, TransactionInput } from "./types";
 
 /* The browser's copy of the database, read again after every change. */
 
@@ -56,6 +58,10 @@ function subscribe(listener: () => void) {
 export const useTransactions = () => useSyncExternalStore(subscribe, () => data?.claims ?? null, () => null);
 export const useCourses = () => useSyncExternalStore(subscribe, () => data?.courses ?? null, () => null);
 export const useProviders = () => useSyncExternalStore(subscribe, () => data?.providers ?? null, () => null);
+/** `undefined` until the data has arrived, `null` when the account has no details yet. */
+export const useProfile = () => useSyncExternalStore(subscribe, () => data?.profile, () => undefined);
+export const useIsHead = () => useProfile()?.role === "head";
+export const useAccounts = () => useSyncExternalStore(subscribe, () => data?.accounts ?? null, () => null);
 export const useProblem = () => useSyncExternalStore(subscribe, () => problem, () => null);
 
 /** Runs a change and reads the data again. Answers with the item's id, or `null` when it was not saved. */
@@ -70,6 +76,10 @@ async function save(change: Promise<string>) {
   await load();
   return id;
 }
+
+export const addProfile = (details: ProfileValues) => save(saveProfile(details));
+
+export const setRole = (id: string, role: Role) => save(actions.changeRole(id, role));
 
 export const addTransaction = (input: TransactionInput) => save(actions.createClaim(input));
 export const updateTransaction = (id: string, input: TransactionInput) => save(actions.editClaim(id, input));

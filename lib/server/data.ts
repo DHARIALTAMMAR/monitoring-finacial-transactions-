@@ -1,5 +1,5 @@
 import "server-only";
-import type { AppData, Attachment, Course, HistoryEvent, Provider, Transaction } from "@/lib/types";
+import type { Account, AppData, Attachment, Course, HistoryEvent, Profile, Provider, Transaction } from "@/lib/types";
 import { database, unwrap } from "./supabase";
 
 /** The app shows FC-1001 where the database holds 1001. */
@@ -49,15 +49,33 @@ const toClaim = (row: ClaimRow): Transaction => ({
   })),
 });
 
+async function readProfile(): Promise<Profile | null> {
+  const db = await database();
+  const { claims } = unwrap(await db.auth.getClaims());
+  const { data: row, error } = await db.from("profiles").select("name, department, birth_date, phone, role").eq("id", claims.sub).maybeSingle();
+  if (error) throw new Error(error.message);
+  return row && { name: row.name, department: row.department, birthDate: row.birth_date, phone: row.phone, email: claims.email ?? "", role: row.role };
+}
+
+/** The database answers with no rows to anyone but the head of department. */
+async function readAccounts() {
+  const rows = unwrap(await (await database()).rpc("list_accounts")) as Account[];
+  return rows.map(({ id, name, department, role, email }): Account => ({ id, name, department, role, email }));
+}
+
 export async function readData(): Promise<AppData> {
-  const [providers, courses, claims] = await Promise.all([
+  const [providers, courses, claims, profile, accounts] = await Promise.all([
     readAll<{ id: number; name: string }>("providers", "id, name", false),
     readAll<CourseRow>("courses", "*", true),
     readAll<ClaimRow>("claims", "*, claim_documents(*), claim_history(*)", true),
+    readProfile(),
+    readAccounts(),
   ]);
   return {
     providers: providers.map((p): Provider => ({ id: PREFIX.provider + p.id, name: p.name })),
     courses: courses.map(toCourse),
     claims: claims.map(toClaim),
+    profile,
+    accounts,
   };
 }

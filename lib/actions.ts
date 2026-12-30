@@ -3,7 +3,7 @@
 import { fileProblem } from "./files";
 import { PREFIX } from "./server/data";
 import { BUCKET, database, unwrap } from "./server/supabase";
-import { DOCUMENTS, type CourseInput, type DocumentKind, type Status, type TransactionInput } from "./types";
+import { DOCUMENTS, ROLES, type CourseInput, type DocumentKind, type Role, type Status, type TransactionInput } from "./types";
 
 // The database checks amounts, dates and list values itself and refuses what is wrong.
 // database() refuses anyone who is not signed in.
@@ -28,6 +28,16 @@ async function update(kind: keyof typeof PREFIX, table: string, id: string, row:
 
 async function remove(kind: keyof typeof PREFIX, table: string, id: string) {
   unwrap(await (await database()).from(table).delete().eq("id", rowId(kind, id)).select("id"));
+  return id;
+}
+
+/* Accounts */
+
+/** The database refuses anyone but the head of department. */
+export async function changeRole(id: string, role: Role) {
+  if (!ROLES.includes(role)) throw new Error("Bad role");
+  const { error } = await (await database()).rpc("set_account_role", { account: id, new_role: role });
+  if (error) throw new Error(error.message);
   return id;
 }
 

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SignOutButton } from "@/components/auth/SignOutButton";
+import { ProfileGate } from "@/components/profile/ProfileGate";
 import { isAuthPage } from "@/lib/auth-pages";
 import { useI18n } from "@/lib/i18n";
 import { LanguageToggle } from "./LanguageToggle";
 import { SyncNotice } from "./SyncNotice";
 import { NavLinks } from "./NavLinks";
+import { ProfileLink } from "./ProfileLink";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
@@ -22,12 +23,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span>{t.administration}</span>
             <span>{t.department}</span>
           </Link>
-          <div className="brand-actions"><LanguageToggle /><SignOutButton /></div>
+          <div className="brand-actions"><LanguageToggle /><ProfileLink /></div>
         </div>
         <NavLinks />
         <p className="demo-note">{t.demoNote}</p>
       </div>
-      <main id="main"><SyncNotice />{children}</main>
+      <main id="main"><SyncNotice /><ProfileGate>{children}</ProfileGate></main>
     </div>
   );
 }

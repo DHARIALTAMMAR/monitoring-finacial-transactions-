@@ -21,12 +21,13 @@ import { Facts } from "@/components/ui/Facts";
 import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n";
-import { deleteTransaction, useTransactions } from "@/lib/store";
-import { isOpen } from "@/lib/transactions";
+import { deleteTransaction, useIsHead, useTransactions } from "@/lib/store";
+import { isApproved, isOpen } from "@/lib/transactions";
 
 export function DetailScreen({ id }: { id: string }) {
   const { t, formatMoney } = useI18n();
   const router = useRouter();
+  const isHead = useIsHead();
   const all = useTransactions();
   if (!all) return <Loading />;
   const tx = all.find((item) => item.id === id);
@@ -54,7 +55,7 @@ export function DetailScreen({ id }: { id: string }) {
       <BackLink href="/transactions">{t.detail.back}</BackLink>
       <PageHeader title={tx.title}>
         <ButtonLink href={`/transactions/${id}/edit`}>{t.detail.edit}</ButtonLink>
-        <ConfirmButton label={t.detail.remove} question={t.detail.removeAsk} onConfirm={remove} />
+        {(isHead || !isApproved(tx)) && <ConfirmButton label={t.detail.remove} question={t.detail.removeAsk} onConfirm={remove} />}
       </PageHeader>
       <div className="badges"><StatusBadge status={tx.status} />{isOpen(tx) && <AgeBadge dueDate={tx.dueDate} />}<DueBadge transaction={tx} /></div>
       <Card title={t.detail.progress}>

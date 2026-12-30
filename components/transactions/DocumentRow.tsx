@@ -5,12 +5,14 @@ import { Button } from "@/components/ui/Button";
 import { ACCEPTED_FILES, fileProblem } from "@/lib/files";
 import { hasCivilId } from "@/lib/form";
 import { useI18n } from "@/lib/i18n";
-import { addAttachment, deleteAttachment } from "@/lib/store";
+import { addAttachment, deleteAttachment, useIsHead } from "@/lib/store";
+import { isApproved } from "@/lib/transactions";
 import type { DocumentKind, Transaction } from "@/lib/types";
 
 /** One kind of document: the files attached for it and a button to add another. */
 export function DocumentRow({ transaction, kind }: { transaction: Transaction; kind: DocumentKind }) {
   const { t } = useI18n();
+  const canRemove = useIsHead() || !isApproved(transaction);
   const id = useId();
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,9 +46,11 @@ export function DocumentRow({ transaction, kind }: { transaction: Transaction; k
             {file.demo
               ? <span><bdi>{file.name}</bdi> <small>({t.docs.demo})</small></span>
               : <a href={`/api/documents/${file.id}`} target="_blank" rel="noopener"><bdi>{file.name}</bdi></a>}
-            <Button variant="quiet" aria-label={`${t.docs.remove} ${file.name}`} disabled={busy} onClick={() => detach(file.id)}>
-              {t.docs.remove}
-            </Button>
+            {canRemove && (
+              <Button variant="quiet" aria-label={`${t.docs.remove} ${file.name}`} disabled={busy} onClick={() => detach(file.id)}>
+                {t.docs.remove}
+              </Button>
+            )}
           </span>
         ))}
         {problem && <p className="field-error" role="alert">{problem}</p>}

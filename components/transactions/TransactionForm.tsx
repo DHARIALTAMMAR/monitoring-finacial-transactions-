@@ -9,8 +9,8 @@ import type { Dictionary } from "@/lib/dictionary";
 import { hasCivilId, useForm } from "@/lib/form";
 import { useI18n } from "@/lib/i18n";
 import { EMPLOYEES } from "@/lib/employees";
-import { addTransaction, updateTransaction } from "@/lib/store";
-import { isOpen } from "@/lib/transactions";
+import { addTransaction, updateTransaction, useIsHead } from "@/lib/store";
+import { isApproved, isOpen } from "@/lib/transactions";
 import { DEPARTMENTS, PRIORITIES, TYPES } from "@/lib/types";
 import type { Course, Department, Priority, Transaction, TransactionType } from "@/lib/types";
 import { CourseAllowance } from "./CourseAllowance";
@@ -48,6 +48,9 @@ interface Props {
 export function TransactionForm({ transaction, courses, courseId }: Props) {
   const { t, lang } = useI18n();
   const router = useRouter();
+  const isHead = useIsHead();
+  // The approval was for this amount on this course.
+  const locked = Boolean(transaction && isApproved(transaction) && !isHead);
   const { values, errors, busy, set, onSubmit } = useForm<Values>(() =>
     transaction
       ? {
@@ -86,7 +89,7 @@ export function TransactionForm({ transaction, courses, courseId }: Props) {
       </Field>
       <Field label={t.field.course} error={errors.courseId} wide>
         {(c) => (
-          <Select {...c} value={values.courseId} onChange={set("courseId")}
+          <Select {...c} disabled={locked} value={values.courseId} onChange={set("courseId")}
             options={[["", t.form.choose], ...courses.map((course): [string, string] => [course.id, `${course.title} (${course.id})`])]} />
         )}
       </Field>
@@ -103,8 +106,8 @@ export function TransactionForm({ transaction, courses, courseId }: Props) {
         {(c) => <input {...c} type="date" min={values.receivedDate} value={values.dueDate} onChange={(e) => set("dueDate")(e.target.value)} />}
       </Field>
       <DateSummary receivedDate={values.receivedDate} dueDate={values.dueDate} closed={transaction && !isOpen(transaction)} />
-      <Field label={t.field.amount} error={errors.amount}>
-        {(c) => <input {...c} type="number" inputMode="decimal" min="0" step="0.001" value={values.amount} onChange={(e) => set("amount")(e.target.value)} />}
+      <Field label={t.field.amount} hint={locked ? t.form.approvedAmount : undefined} error={errors.amount}>
+        {(c) => <input {...c} disabled={locked} type="number" inputMode="decimal" min="0" step="0.001" value={values.amount} onChange={(e) => set("amount")(e.target.value)} />}
       </Field>
       <Field label={t.field.employee} error={errors.employeeId}>
         {(c) => (
