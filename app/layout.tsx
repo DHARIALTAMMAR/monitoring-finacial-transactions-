@@ -8,7 +8,7 @@ import "./globals.css";
 
 const font = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["400", "500", "700"], variable: "--font" });
 
-export const viewport: Viewport = { themeColor: "#12374f", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#595959", viewportFit: "cover" };
 
 const getLang = async () => toLang((await cookies()).get(LANG_COOKIE)?.value);
 

@@ -25,7 +25,7 @@ type Cell = ReturnType<typeof text> | ReturnType<typeof count> | ReturnType<type
 
 const bold = (cells: Cell[]) => cells.map((cell) => ({ ...cell, fontWeight: "bold" as const }));
 const head = (labels: string[]) => labels.map((label) => ({
-  ...text(label), fontWeight: "bold" as const, backgroundColor: "#12374f", textColor: "#ffffff", wrap: true,
+  ...text(label), fontWeight: "bold" as const, backgroundColor: "#595959", textColor: "#ffffff", wrap: true,
 }));
 const widths = (...sizes: number[]) => sizes.map((width) => ({ width }));
 

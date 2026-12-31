@@ -7,6 +7,7 @@ import { ProviderName } from "@/components/courses/ProviderName";
 import { BarList } from "@/components/dashboard/BarList";
 import { ExportButtons } from "@/components/reports/ExportButtons";
 import { ReportFilters, type ReportRange } from "@/components/reports/ReportFilters";
+import { ReportLetterhead } from "@/components/reports/ReportLetterhead";
 import { ReportTable } from "@/components/reports/ReportTable";
 import { EmployeeName } from "@/components/transactions/EmployeeName";
 import { Card } from "@/components/ui/Card";
@@ -15,7 +16,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Loading } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { budgetOf, sumAmounts } from "@/lib/budget";
-import { today } from "@/lib/dates";
 import { exportExcel } from "@/lib/excel";
 import { useI18n } from "@/lib/i18n";
 import { useCourses, useProviders, useTransactions } from "@/lib/store";
@@ -43,15 +43,11 @@ export function ReportsScreen() {
 
   return (
     <>
+      <ReportLetterhead />
       <PageHeader title={t.report.title} intro={t.report.intro}>
         <ExportButtons onExcel={() => exportExcel({ t, lang, courses, providers, claims, hijriText: formatHijri, hijriBackup: formatHijriBackup })} />
       </PageHeader>
       <p className="sub screen-only">{t.report.pdfHint}</p>
-      <div className="print-only print-head">
-        <p>{t.administration} · {t.department}</p>
-        <p>{t.report.date}: <DateText iso={today()} inline /></p>
-        <p>{t.demoNote}</p>
-      </div>
       <ReportFilters range={range} providers={providers} onChange={(change) => setRange((r) => ({ ...r, ...change }))} />
       {courses.length === 0 ? <EmptyState title={t.report.empty} /> : (
         <>
